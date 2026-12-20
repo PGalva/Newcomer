@@ -61,14 +61,20 @@
   --nc-violet-bg: #f3eeff;
   --nc-violet-text: #6d28d9;
 
+  /* Component-level values found in 02 Components (not in the variable collection yet) */
+  --nc-chip-neutral-text: #3f3a4a; /* Chip Tone=Neutral label */
+  --nc-glass: rgba(255, 255, 255, 0.22); /* Field input, Chip Tone=Glass */
+  --nc-glass-strong: rgba(255, 255, 255, 0.85); /* IconButton Style=Glass */
+  --nc-nav-icon: #b9b7c6; /* BottomNav inactive icon */
+
   /* Gradientes */
   --nc-grad-action: linear-gradient(90deg, var(--nc-action-start), var(--nc-action-end));
   --nc-grad-action-reverse: linear-gradient(90deg, var(--nc-action-end), var(--nc-action-start));
-  --nc-grad-action-round: linear-gradient(135deg, var(--nc-action-start), var(--nc-action-end));
+  --nc-grad-action-round: linear-gradient(135deg, var(--nc-action-start) 0%, var(--nc-action-end) 71.43%);
   --nc-grad-location: linear-gradient(90deg, #a12dc9, #6d28d9);
   --nc-grad-splash: linear-gradient(180deg, #ff8a3d 0%, #f27e8a 45%, #d55cff 100%);
   --nc-grad-tab: linear-gradient(90deg, #ff8a3d, #a12dc9);
-  --nc-grad-avatar: linear-gradient(135deg, #ff8a3d, #c04cfd);
+  --nc-grad-avatar: linear-gradient(135deg, #ff8a3d 0%, #c04cfd 71.43%);
   --nc-grad-residency: linear-gradient(90deg, #be185d, #a12dc9);
   --nc-grad-hub: linear-gradient(180deg, #f3eeff 0%, #fbf9ff 20%, #ffffff 34%);
 }
@@ -126,6 +132,10 @@
   --color-mint-ink: var(--nc-mint-text);
   --color-violet: var(--nc-violet-bg);
   --color-violet-ink: var(--nc-violet-text);
+  --color-neutral-ink: var(--nc-chip-neutral-text);
+  --color-glass: var(--nc-glass);
+  --color-glass-strong: var(--nc-glass-strong);
+  --color-nav-icon: var(--nc-nav-icon);
 
   /* Raios do Figma: rounded-card, rounded-sheet... */
   --radius-tile: 16px;
@@ -137,7 +147,7 @@
   /* Sombras */
   --shadow-nav: 0 10px 24px rgba(20, 20, 32, 0.25);
   --shadow-float: 0 10px 24px rgba(26, 26, 46, 0.12);
-  --shadow-action: 0 8px 20px rgba(161, 45, 201, 0.28);
+  --shadow-action: 0 6px 8px rgba(201, 74, 14, 0.25); /* Button Primary (Figma drop shadow) */
 }
 
 /* ---------- 3. Estilos de texto do Figma (Newcomer/*) ---------- */

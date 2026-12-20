@@ -1,4 +1,4 @@
-import { Logo } from '@/components/Logo'
+import { Logo } from '@/components/ui/Logo'
 
 /*
  * Página temporária da Fase 1: mostra os tokens do Figma funcionando.
