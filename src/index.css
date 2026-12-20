@@ -1,111 +1,224 @@
+/*
+ * Newcomer · Foundations v2 (Figma node 249:139)
+ *
+ * Como isto funciona, em 3 camadas:
+ *  1. :root        -> os tokens do Figma como variáveis CSS (--nc-*). Mesmo nome do Figma.
+ *  2. @theme inline -> diz ao Tailwind que essas variáveis viram classes:
+ *                      --color-page  => bg-page, text-page, border-page...
+ *  3. @utility     -> estilos de texto do Figma como uma classe só: text-heading-l, text-eyebrow...
+ *
+ * Trocar uma cor aqui troca em todo o app. O Figma continua sendo a fonte da verdade.
+ */
+@import 'tailwindcss';
+
+/* ---------- 1. Tokens (modo Light) ---------- */
 :root {
-  --text: #6b6375;
-  --text-h: #08060d;
-  --bg: #fff;
-  --border: #e5e4e7;
-  --code-bg: #f4f3ec;
-  --accent: #aa3bff;
-  --accent-bg: rgba(170, 59, 255, 0.1);
-  --accent-border: rgba(170, 59, 255, 0.5);
-  --social-bg: rgba(244, 243, 236, 0.5);
-  --shadow:
-    rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
+  /* Backgrounds */
+  --nc-bg-page: #f4ece9;
+  --nc-bg-surface: #ffffff;
+  --nc-bg-subtle: #f8f4f2;
+  --nc-bg-hub: #f3eeff;
+  --nc-bg-dark-card: #1e1f3a;
+  --nc-bg-dark-card-raised: #2e3056;
+  --nc-bg-nav: #141420;
 
-  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --mono: ui-monospace, Consolas, monospace;
+  /* Marca */
+  --nc-orange: #ff8a3d;
+  --nc-action-start: #c94a0e;
+  --nc-action-end: #a12dc9;
 
-  font: 18px/145% var(--sans);
-  letter-spacing: 0.18px;
-  color-scheme: light dark;
-  color: var(--text);
-  background: var(--bg);
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  /* Texto */
+  --nc-text: #1a1a2e;
+  --nc-text-secondary: #5e5a6b;
+  --nc-text-muted: #6b6577;
+  --nc-text-accent: #c2410c;
+  --nc-text-accent-hub: #d9480f;
+  --nc-link: #4338ca;
+  --nc-text-on-dark: #ffffff;
+  --nc-text-on-dark-muted: #c9cae0;
+  --nc-eyebrow-pink: #be185d;
 
-  @media (max-width: 1024px) {
-    font-size: 16px;
+  /* Bordas */
+  --nc-border: #ece6f5;
+  --nc-divider: #e3d8d9;
+  --nc-border-strong: #1a1a2e;
+
+  /* Labels e status */
+  --nc-label-green: #3fb59b;
+  --nc-label-green-text: #0b2e27;
+  --nc-online: #16a34a;
+  --nc-emergency: #c9302c;
+
+  /* Pastéis (fundo + texto, sempre em par para manter contraste ≥ 4.5:1) */
+  --nc-lavender-bg: #eef0ff;
+  --nc-lavender-text: #4338ca;
+  --nc-pink-bg: #fdeef2;
+  --nc-pink-text: #be185d;
+  --nc-peach-bg: #fef1e8;
+  --nc-peach-text: #9a3412;
+  --nc-mint-bg: #e8f6f1;
+  --nc-mint-text: #0f766e;
+  --nc-violet-bg: #f3eeff;
+  --nc-violet-text: #6d28d9;
+
+  /* Gradientes */
+  --nc-grad-action: linear-gradient(90deg, var(--nc-action-start), var(--nc-action-end));
+  --nc-grad-action-reverse: linear-gradient(90deg, var(--nc-action-end), var(--nc-action-start));
+  --nc-grad-action-round: linear-gradient(135deg, var(--nc-action-start), var(--nc-action-end));
+  --nc-grad-location: linear-gradient(90deg, #a12dc9, #6d28d9);
+  --nc-grad-splash: linear-gradient(180deg, #ff8a3d 0%, #f27e8a 45%, #d55cff 100%);
+  --nc-grad-tab: linear-gradient(90deg, #ff8a3d, #a12dc9);
+  --nc-grad-avatar: linear-gradient(135deg, #ff8a3d, #c04cfd);
+  --nc-grad-residency: linear-gradient(90deg, #be185d, #a12dc9);
+  --nc-grad-hub: linear-gradient(180deg, #f3eeff 0%, #fbf9ff 20%, #ffffff 34%);
+}
+
+/* Dark: rascunho no Figma, sem telas. Fica aqui só como ponto de partida. */
+.dark {
+  --nc-bg-page: #141420;
+  --nc-bg-surface: #1e1f3a;
+  --nc-text: #ffffff;
+}
+
+/* ---------- 2. Tokens -> classes do Tailwind ---------- */
+@theme inline {
+  --font-sans: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-serif: 'Instrument Serif', ui-serif, Georgia, serif;
+
+  --color-page: var(--nc-bg-page);
+  --color-surface: var(--nc-bg-surface);
+  --color-subtle: var(--nc-bg-subtle);
+  --color-hub: var(--nc-bg-hub);
+  --color-dark-card: var(--nc-bg-dark-card);
+  --color-dark-card-raised: var(--nc-bg-dark-card-raised);
+  --color-nav: var(--nc-bg-nav);
+
+  --color-orange: var(--nc-orange);
+  --color-action-start: var(--nc-action-start);
+  --color-action-end: var(--nc-action-end);
+
+  --color-ink: var(--nc-text);
+  --color-ink-secondary: var(--nc-text-secondary);
+  --color-ink-muted: var(--nc-text-muted);
+  --color-accent: var(--nc-text-accent);
+  --color-accent-hub: var(--nc-text-accent-hub);
+  --color-link: var(--nc-link);
+  --color-on-dark: var(--nc-text-on-dark);
+  --color-on-dark-muted: var(--nc-text-on-dark-muted);
+  --color-eyebrow-pink: var(--nc-eyebrow-pink);
+
+  --color-line: var(--nc-border);
+  --color-divider: var(--nc-divider);
+  --color-line-strong: var(--nc-border-strong);
+
+  --color-label-green: var(--nc-label-green);
+  --color-label-green-text: var(--nc-label-green-text);
+  --color-online: var(--nc-online);
+  --color-emergency: var(--nc-emergency);
+
+  --color-lavender: var(--nc-lavender-bg);
+  --color-lavender-ink: var(--nc-lavender-text);
+  --color-pink: var(--nc-pink-bg);
+  --color-pink-ink: var(--nc-pink-text);
+  --color-peach: var(--nc-peach-bg);
+  --color-peach-ink: var(--nc-peach-text);
+  --color-mint: var(--nc-mint-bg);
+  --color-mint-ink: var(--nc-mint-text);
+  --color-violet: var(--nc-violet-bg);
+  --color-violet-ink: var(--nc-violet-text);
+
+  /* Raios do Figma: rounded-card, rounded-sheet... */
+  --radius-tile: 16px;
+  --radius-nav: 18px;
+  --radius-card: 22px;
+  --radius-panel: 28px;
+  --radius-sheet: 32px;
+
+  /* Sombras */
+  --shadow-nav: 0 10px 24px rgba(20, 20, 32, 0.25);
+  --shadow-float: 0 10px 24px rgba(26, 26, 46, 0.12);
+  --shadow-action: 0 8px 20px rgba(161, 45, 201, 0.28);
+}
+
+/* ---------- 3. Estilos de texto do Figma (Newcomer/*) ---------- */
+@utility text-display {
+  font-size: 40px; line-height: 44px; font-weight: 700; letter-spacing: -1.6px;
+}
+@utility text-heading-xl {
+  font-size: 34px; line-height: 36px; font-weight: 700; letter-spacing: -1.2px;
+}
+@utility text-heading-l {
+  font-size: 32px; line-height: 34px; font-weight: 700; letter-spacing: -1.2px;
+}
+@utility text-heading-m {
+  font-size: 24px; line-height: 30px; font-weight: 700; letter-spacing: -0.8px;
+}
+@utility text-heading-s {
+  font-size: 20px; line-height: 26px; font-weight: 700; letter-spacing: -0.5px;
+}
+@utility text-title {
+  font-size: 16px; line-height: 22px; font-weight: 700; letter-spacing: -0.2px;
+}
+@utility text-logo {
+  font-size: 16px; line-height: 20px; font-weight: 800; letter-spacing: -0.3px;
+}
+@utility text-body-l {
+  font-size: 15px; line-height: 22px; font-weight: 400;
+}
+@utility text-body {
+  font-size: 14px; line-height: 20px; font-weight: 400;
+}
+@utility text-body-s {
+  font-size: 13px; line-height: 19px; font-weight: 400;
+}
+@utility text-label {
+  font-size: 14px; line-height: 20px; font-weight: 700;
+}
+@utility text-label-s {
+  font-size: 13px; line-height: 18px; font-weight: 700;
+}
+@utility text-caption {
+  font-size: 12px; line-height: 17px; font-weight: 400;
+}
+@utility text-eyebrow {
+  font-size: 11px; line-height: 14px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase;
+}
+@utility text-tag {
+  font-size: 11px; line-height: 14px; font-weight: 700;
+}
+/* A frase de destaque em serif itálico dos títulos (~6% maior que o título) */
+@utility accent {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.06em;
+  letter-spacing: -0.4px;
+  color: var(--nc-text-accent);
+}
+
+/* Gradientes como classes */
+@utility bg-grad-action { background-image: var(--nc-grad-action); }
+@utility bg-grad-action-reverse { background-image: var(--nc-grad-action-reverse); }
+@utility bg-grad-action-round { background-image: var(--nc-grad-action-round); }
+@utility bg-grad-location { background-image: var(--nc-grad-location); }
+@utility bg-grad-splash { background-image: var(--nc-grad-splash); }
+@utility bg-grad-tab { background-image: var(--nc-grad-tab); }
+@utility bg-grad-avatar { background-image: var(--nc-grad-avatar); }
+@utility bg-grad-residency { background-image: var(--nc-grad-residency); }
+@utility bg-grad-hub { background-image: var(--nc-grad-hub); }
+
+/* ---------- Base ---------- */
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
   }
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --text: #9ca3af;
-    --text-h: #f3f4f6;
-    --bg: #16171d;
-    --border: #2e303a;
-    --code-bg: #1f2028;
-    --accent: #c084fc;
-    --accent-bg: rgba(192, 132, 252, 0.15);
-    --accent-border: rgba(192, 132, 252, 0.5);
-    --social-bg: rgba(47, 48, 58, 0.5);
-    --shadow:
-      rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
+  body {
+    @apply bg-page text-ink font-sans antialiased;
+    margin: 0;
   }
-
-  #social .button-icon {
-    filter: invert(1) brightness(2);
+  /* Foco visível para teclado em todo o app */
+  :focus-visible {
+    outline: 2px solid var(--nc-link);
+    outline-offset: 2px;
   }
-}
-
-#root {
-  width: 1126px;
-  max-width: 100%;
-  margin: 0 auto;
-  text-align: center;
-  border-inline: 1px solid var(--border);
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-}
-
-h1,
-h2 {
-  font-family: var(--heading);
-  font-weight: 500;
-  color: var(--text-h);
-}
-
-h1 {
-  font-size: 56px;
-  letter-spacing: -1.68px;
-  margin: 32px 0;
-  @media (max-width: 1024px) {
-    font-size: 36px;
-    margin: 20px 0;
-  }
-}
-h2 {
-  font-size: 24px;
-  line-height: 118%;
-  letter-spacing: -0.24px;
-  margin: 0 0 8px;
-  @media (max-width: 1024px) {
-    font-size: 20px;
-  }
-}
-p {
-  margin: 0;
-}
-
-code,
-.counter {
-  font-family: var(--mono);
-  display: inline-flex;
-  border-radius: 4px;
-  color: var(--text-h);
-}
-
-code {
-  font-size: 15px;
-  line-height: 135%;
-  padding: 4px 8px;
-  background: var(--code-bg);
 }
