@@ -1,0 +1,16 @@
+# Architecture Decision Records
+
+Short documents that capture **one** architecture decision each: the context, the options we weighed, what we chose and what it costs us. They are never edited after being accepted; if a decision changes, a new ADR supersedes the old one.
+
+Format: lightweight [MADR](https://adr.github.io/madr/). Copy `0000-template.md` to start a new one.
+
+| # | Decision | Status | Phase |
+|---|---|---|---|
+| [0001](0001-react-vite-typescript.md) | React + Vite + TypeScript as the front-end stack | Accepted | 0 |
+| [0002](0002-design-tokens-as-css-variables.md) | Design tokens as CSS variables mapped with Tailwind v4 `@theme` | Accepted | 1 |
+| [0003](0003-semantic-token-naming.md) | Semantic class names in code, Figma names in CSS variables | Accepted | 1 |
+| [0004](0004-cva-for-component-variants.md) | `cva` to mirror Figma component variants | Accepted | 1 |
+| [0005](0005-shadcn-copy-in-components.md) | shadcn/ui as copy-in source code, not a dependency | Accepted | 1 |
+| [0006](0006-storybook-component-catalog.md) | Storybook as the component catalog | Accepted | 2 |
+| [0007](0007-lucide-icons.md) | lucide-react for the Figma icon set | Accepted | 2 |
+| [0008](0008-component-build-order.md) | Build components before screens | Accepted | 2 |
