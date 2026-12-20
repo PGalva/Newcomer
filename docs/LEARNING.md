@@ -1,45 +1,76 @@
-# Newcomer · guia de estudo do front
+# Newcomer · front-end study guide
 
-Uma seção por fase. Leia a seção, abra os arquivos citados e tente responder a pergunta do fim antes de seguir.
-
----
-
-## Fase 0 · Setup
-
-- `index.html` tem a `<div id="root">` vazia.
-- `src/main.tsx` desenha o `<App />` dentro dela (`createRoot(...).render(...)`).
-- `src/App.tsx` é o primeiro componente: **uma função que retorna JSX**.
-- `npm run dev` não checa tipos (é rápido de propósito). Quem checa é o `npm run build` (`tsc -b`).
+One section per phase. Read the section, open the files it mentions, and try to answer the questions at the end before moving on. Architecture decisions (the *why*) live in [`docs/adr/`](adr/README.md).
 
 ---
 
-## Fase 1 · Tokens + Tailwind
+## Phase 0 · Setup
 
-**Ideia central:** o design system do Figma vira CSS em um lugar só (`src/index.css`), e o Tailwind transforma isso em classes.
+- `index.html` has an empty `<div id="root">`.
+- `src/main.tsx` renders `<App />` into it (`createRoot(...).render(...)`).
+- `src/App.tsx` is the first component: **a function that returns JSX**.
+- `npm run dev` does not type-check (it's fast on purpose). `npm run build` (`tsc -b`) does.
+
+---
+
+## Phase 1 · Tokens + Tailwind
+
+**Core idea:** the Figma design system becomes CSS in one place (`src/index.css`), and Tailwind turns it into classes.
 
 ```
-Figma variable        CSS var (:root)        Tailwind (@theme)        Uso no JSX
-color/bg/page   ->    --nc-bg-page     ->    --color-page       ->    className="bg-page"
-color/text/primary -> --nc-text        ->    --color-ink        ->    className="text-ink"
-Newcomer/Heading L ->        (@utility text-heading-l)           ->    className="text-heading-l"
+Figma variable          CSS var (:root)       Tailwind (@theme)      JSX
+color/bg/page      ->   --nc-bg-page     ->   --color-page      ->   className="bg-page"
+color/text/primary ->   --nc-text        ->   --color-ink       ->   className="text-ink"
+Newcomer/Heading L ->          (@utility text-heading-l)          ->   className="text-heading-l"
 ```
 
-Arquivos para ler, nesta ordem:
+Read in this order:
 
-1. `vite.config.ts`: o plugin `tailwindcss()` e o alias `@` → `src/`.
-2. `src/index.css`: as 3 camadas (tokens, `@theme inline`, `@utility`).
-3. `src/lib/utils.ts`: o `cn()`, que junta classes e resolve conflitos.
-4. `src/components/Logo.tsx`: o primeiro componente "de verdade".
-   - `cva()` descreve as **variantes do Figma** (Default / Large / Splash).
-   - `size` é uma **prop**. É assim que o pai configura o filho: `<Logo size="large" />`.
-   - `VariantProps<typeof logoVariants>` faz o TypeScript saber que `size` só aceita esses 3 valores.
+1. `vite.config.ts`: the `tailwindcss()` plugin and the `@` → `src/` alias.
+2. `src/index.css`: the 3 layers (tokens, `@theme inline`, `@utility`).
+3. `src/lib/utils.ts`: `cn()`, which merges classes and resolves conflicts.
+4. `src/components/Logo.tsx`: the first real component.
+   - `cva()` describes the **Figma variants** (Default / Large / Splash).
+   - `size` is a **prop**: how a parent configures a child, `<Logo size="large" />`.
+   - `VariantProps<typeof logoVariants>` makes TypeScript accept only those 3 values.
 
-Por que `text-ink` e não `text-text`? Porque `text-` já é o prefixo do Tailwind para cor de texto. Os nomes do Figma ficam nas variáveis `--nc-*`, e os do Tailwind são escolhidos para ler bem no JSX.
+Why `text-ink` and not `text-text`? See [ADR 0003](adr/0003-semantic-token-naming.md).
 
-Classes que existem por causa dos tokens: `bg-page bg-surface bg-subtle bg-dark-card bg-nav bg-orange`, `text-ink text-ink-secondary text-ink-muted text-accent text-link`, `bg-lavender text-lavender-ink` (e pink, peach, mint, violet), `border-line`, `rounded-tile rounded-card rounded-sheet`, `shadow-nav shadow-float shadow-action`, `bg-grad-action bg-grad-splash`..., e os textos `text-display text-heading-xl ... text-eyebrow text-tag` + `accent`.
+**Phase 1 questions**
 
-**Perguntas da Fase 1**
+1. In `<Logo size="splash" />`, who decides the bar colors: `cva` or the `if` inside the component? Why isn't that part in `cva`?
+2. What happens to the whole app if you change `--nc-bg-page` to `#ffffff`?
+3. Try `<Logo size="huge" />`. Where does the error show up: browser or editor? Why?
 
-1. Em `<Logo size="splash" />`, quem decide que as barras ficam laranja e roxa: o `cva` ou o `if` dentro do componente? Por que essa parte não ficou no `cva`?
-2. O que acontece com o app inteiro se você mudar `--nc-bg-page` para `#ffffff` no `index.css`?
-3. Tente `<Logo size="gigante" />` no `App.tsx`. Onde aparece o erro: no navegador ou no editor? Por quê?
+---
+
+## Phase 2a · Core components + Storybook
+
+**Core idea:** each Figma component becomes one `.tsx` file with the same variants, plus a `.stories.tsx` file that renders every variant in Storybook.
+
+### New React concepts in this phase
+
+| Concept | Where to see it | One-line explanation |
+|---|---|---|
+| **Props + defaults** | `Chip.tsx` | `function Chip({ tone = 'neutral' })` – the parent passes values; defaults fill the gaps. |
+| **`children`** | `Button.tsx` | Whatever you put between `<Button>…</Button>` arrives as `props.children`. The label is not a prop, it's content. |
+| **Spreading native props** | `Button.tsx` (`...props`) | `ComponentProps<'button'>` gives our Button every native attribute (`onClick`, `disabled`, `type`) for free. |
+| **Polymorphism with `asChild`** | `Button.tsx` | `<Button asChild><Link to="/login" /></Button>` keeps the button style but renders a link. Uses Radix `Slot`. |
+| **Composition** | `PillField.tsx` | Field is built *from* FieldLabel, exactly like in Figma. |
+| **Controlled vs uncontrolled** | `UnderlineTabs.tsx` | Tabs can manage their own active tab (`defaultValue`) or let the parent own it (`value` + `onValueChange`). |
+| **Router-aware components** | `BottomNav.tsx` | `NavLink` knows which route is active, so the nav doesn't need an `active` prop. |
+| **Accessibility as API** | `IconButton.tsx` | `aria-label` is a **required** prop: TypeScript won't let you ship an icon button screen readers can't read. |
+
+### Commands in this phase and why
+
+| Command | Why |
+|---|---|
+| `npm run storybook` | Starts the catalog on `localhost:6006`. Second dev server, separate from the app (`5173`). |
+| `npm run build-storybook` | Builds the catalog as a static site (`storybook-static/`) you can host and link from the portfolio. |
+| `npm run build` | Type-checks + builds the app. Run it before every commit. |
+
+**Phase 2a questions**
+
+1. Why does `Button` take its label as `children` instead of a `label` prop, while Figma calls it "Label"?
+2. `BottomNav` has no `active` prop, but Figma has `Active = Home | Hub | Chat | Profile`. Where does that information come from in code?
+3. Open the **Accessibility** tab in Storybook on `Chip / All tones`. Does any tone fail contrast? What would you change: the token or the component?
