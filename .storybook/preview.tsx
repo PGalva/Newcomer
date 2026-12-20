@@ -4,10 +4,11 @@ import '../src/index.css' // design tokens + Tailwind, same as the app
 
 export default definePreview({
   addons: [],
-  // Components that render <NavLink> need a router around them, even in isolation
+  // Components that render <NavLink> need a router around them, even in isolation.
+  // A story picks the starting URL with: parameters: { router: { initialEntries: ['/hub'] } }
   decorators: [
-    (Story) => (
-      <MemoryRouter>
+    (Story, { parameters }) => (
+      <MemoryRouter initialEntries={parameters.router?.initialEntries ?? ['/']}>
         <Story />
       </MemoryRouter>
     ),
