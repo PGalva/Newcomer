@@ -18,12 +18,14 @@ type UnderlineTabsProps = ComponentProps<typeof TabsPrimitive.Root> & {
   items: TabItem[]
   /** Accessible name for the tab list, e.g. "Feed sections" */
   label: string
+  /** Extra classes for the tab row, e.g. the divider line screens add under it */
+  listClassName?: string
 }
 
-export function UnderlineTabs({ items, label, className, children, ...props }: UnderlineTabsProps) {
+export function UnderlineTabs({ items, label, className, listClassName, children, ...props }: UnderlineTabsProps) {
   return (
     <TabsPrimitive.Root className={className} {...props}>
-      <TabsPrimitive.List aria-label={label} className="flex gap-6">
+      <TabsPrimitive.List aria-label={label} className={cn('flex gap-6', listClassName)}>
         {items.map((item) => (
           <TabsPrimitive.Trigger
             key={item.value}
