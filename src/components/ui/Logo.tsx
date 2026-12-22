@@ -12,7 +12,7 @@ const logoVariants = cva('inline-flex items-center text-ink select-none', {
     size: {
       default: 'gap-1.5 text-logo',
       large: 'gap-2 text-[18px] leading-5 font-extrabold tracking-[-0.3px]',
-      splash: 'gap-3 text-[40px] leading-[44px] font-extrabold tracking-[-1.2px]',
+      splash: 'gap-3 text-[40px] leading-[44px] font-bold tracking-[-1.6px]',
     },
   },
   defaultVariants: { size: 'default' },
@@ -34,7 +34,7 @@ export function Logo({ size, className }: LogoProps) {
   return (
     <span className={cn(logoVariants({ size }), className)}>
       {/* A marca tem a altura do texto (1em) e cresce junto com ele */}
-      <svg viewBox="0 0 14 16" className="h-[1em] w-auto" aria-hidden="true">
+      <svg viewBox="0 0 14 16" className={size === 'splash' ? 'h-[30px] w-auto' : 'h-[1em] w-auto'} aria-hidden="true">
         <rect x="0" y="7" width="3.5" height="9" rx="1.75" fill={colors[0]} />
         <rect x="5.25" y="3.5" width="3.5" height="12.5" rx="1.75" fill={colors[1]} />
         <rect x="10.5" y="0" width="3.5" height="16" rx="1.75" fill={colors[2]} />
