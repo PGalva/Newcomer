@@ -1,3 +1,4 @@
+import { useCallback, useState } from 'react'
 import { Link } from 'react-router'
 import { Icon, ICON_STROKE } from '@/components/icons'
 import { AlertCard } from '@/components/ui/AlertCard'
@@ -6,8 +7,10 @@ import { LocationPill } from '@/components/ui/LocationPill'
 import { Logo } from '@/components/ui/Logo'
 import { ProgressCard } from '@/components/ui/ProgressCard'
 import { StepRow } from '@/components/ui/StepRow'
+import { Toast } from '@/components/ui/Toast'
 import { useChecklist } from '@/context/ChecklistContext'
 import { useOnboarding } from '@/context/OnboardingContext'
+import type { StepId } from '@/mocks/checklist'
 import { NextStepCard } from './NextStepCard'
 
 /*
@@ -19,6 +22,20 @@ export function HubScreen() {
   const { city } = useOnboarding()
   const { steps, doneCount, total, nextStep, toggle } = useChecklist()
   const Arrow = Icon['arrow-up-right']
+
+  // Which step was just unticked, so the toast can offer Undo. Local UI state:
+  // only this screen shows the toast.
+  const [undoId, setUndoId] = useState<StepId | null>(null)
+  const undoStep = steps.find((s) => s.id === undoId)
+
+  // useCallback keeps the same function between renders, so the Toast's
+  // timer effect doesn't restart on every re-render of the Hub.
+  const closeToast = useCallback(() => setUndoId(null), [])
+
+  function handleToggle(id: StepId, wasDone: boolean) {
+    toggle(id)
+    setUndoId(wasDone ? id : null) // ticking needs no undo; unticking does
+  }
 
   return (
     <main className="flex flex-1 flex-col gap-5 bg-grad-hub px-5 pt-4 pb-[110px]">
@@ -64,7 +81,7 @@ export function HubScreen() {
               meta={step.meta}
               tint={step.tint}
               state={step.state}
-              onToggle={() => toggle(step.id)}
+              onToggle={() => handleToggle(step.id, step.state === 'done')}
             />
           ))}
         </div>
@@ -105,6 +122,18 @@ export function HubScreen() {
       </section>
 
       <EmergencyCard />
+
+      {/* Fixed just above the BottomNav, inside the 390px column */}
+      <Toast
+        className="fixed inset-x-0 bottom-[96px] z-30 mx-auto max-w-[390px] px-4"
+        message={undoStep ? `${undoStep.title} marked as not done` : null}
+        actionLabel="Undo"
+        onAction={() => {
+          if (undoId) toggle(undoId)
+          closeToast()
+        }}
+        onClose={closeToast}
+      />
     </main>
   )
 }
