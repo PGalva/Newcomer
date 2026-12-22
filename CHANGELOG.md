@@ -2,6 +2,18 @@
 
 What changed in each phase, in plain language. Technical reasons live in [`docs/adr/`](docs/adr/README.md).
 
+## Phase 3a · Onboarding screens — 2026-12-22
+
+The app has real screens and navigation for the first time.
+
+- **Screens:** Splash → Welcome (3 slides) → Login → Location, wired like the Figma prototype; `/hub` placeholder.
+- **Routing:** React Router with a shared `AppShell` layout (390px column on desktop).
+- **State:** name, city and arrival saved in a React Context and kept after reload ([ADR 0010](docs/adr/0010-onboarding-context-localstorage.md)).
+- **Images:** flags, login illustration, Allora and avatars exported from Figma (1x).
+- **Figma fixes:** "Arrived in BC" label overflowed its fixed width; Splash logo weight corrected to 700.
+- **Accessibility:** city list and arrival chips are radio groups; the search field and city list have distinct names (found by the end-to-end test).
+- Evidence: [`docs/screenshots/phase-3a-onboarding-flow.png`](docs/screenshots/phase-3a-onboarding-flow.png).
+
 ## Phase 2b · Pattern and card components — 2026-12-22
 
 The remaining 9 components from `02 Components`, built on top of the 2a core components.
