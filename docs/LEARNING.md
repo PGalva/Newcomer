@@ -139,3 +139,37 @@ Read in this order: `main.tsx` → `router.tsx` → `layouts/AppShell.tsx` → `
 1. Why does the Splash `useEffect` return `() => clearTimeout(timer)`? What would happen in React StrictMode (which mounts components twice in dev) without it?
 2. Location keeps `cityId` in local state and only writes to the Context on Continue. What would change for the user if it wrote to the Context on every tap?
 3. The Context stores `cityId`, not the whole `city` object. What problem does that avoid?
+
+---
+
+## Phase 3b · Survival Hub, Deals and independent contexts
+
+**Core idea:** state lives where its readers are. Search text and the active tab belong to one screen (`useState`); checklist progress and saved deals are read by several screens, so they get their own Context ([ADR 0011](adr/0011-independent-contexts.md)).
+
+Read in this order: `context/ChecklistContext.tsx` → `context/SavedContext.tsx` → `main.tsx` → `layouts/TabLayout.tsx` → `screens/hub/HubScreen.tsx` + `NextStepCard.tsx` → `screens/deals/DealsScreen.tsx`.
+
+### The "drawers" model
+
+A Context is a drawer. Every component that calls its hook is watching that drawer, and **any change inside it re-renders everyone watching**. Separate drawers mean ticking a checklist step doesn't re-render the LocationPill, which only watches the onboarding drawer.
+
+See it yourself: React DevTools → ⚛ Components → ⚙ → "Highlight updates when components render". Tick a step on the Hub: the StepRows and ProgressCard flash, the header's LocationPill doesn't.
+
+### New React concepts in this phase
+
+| Concept | Where to see it | One-line explanation |
+|---|---|---|
+| **Layout routes** | `TabLayout.tsx` | A route with no `path`, only an `element` with `<Outlet />`: it wraps its children with shared UI (BottomNav) and logic (the guard). |
+| **Guard in one place** | `TabLayout.tsx` | One `<Navigate>` protects every tab screen, instead of repeating it in each. |
+| **Catch-all route** | `{ path: '*' }` in `router.tsx` | Any unknown URL lands here. |
+| **Derived state in a provider** | `ChecklistContext.tsx` | `nextStep`, `doneCount` and each row's `state` are computed once from `done`, inside `useMemo`. |
+| **Immutable array updates** | `toggleId()` in `SavedContext.tsx` | `filter` to remove, `[...list, id]` to add: always a new array, never `push`/`splice`. |
+| **Lists from data** | Hub and Deals | Figma exported 7 copies of StepRow and 3 of DealCard; code has one `.map()` over a data array. |
+| **Spreading an object into props** | `<DealCard {...d} />` | Passes every field of `d` as a prop with the same name. |
+| **Disclosure pattern** | `NextStepCard.tsx` | `aria-expanded` + `aria-controls` on the button that shows/hides "What you'll need". |
+| **Co-located components** | `screens/hub/NextStepCard.tsx` | Used by one screen only, so it lives next to it, not in `components/ui`. |
+
+**Phase 3b questions**
+
+1. The Deals search text is `useState` in the screen, but saved deals are in a Context. What question did we ask to decide each one?
+2. Why does `SavedContext` store `string[]` instead of a `Set<string>`? (Hint: what does `localStorage` store?)
+3. `TabLayout` returns `<Navigate>` when there's no city. Why is this better than putting the same check inside HubScreen, DealsScreen, HomeScreen…?

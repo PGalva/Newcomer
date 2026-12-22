@@ -36,7 +36,7 @@ npm run build-storybook  # static catalog in storybook-static/
 - [x] Phase 2a · Core components + Storybook
 - [x] Phase 2b · Pattern and card components
 - [x] Phase 3a · Onboarding screens (Splash, Welcome, Login, Location)
-- [ ] Phase 3b · Survival Hub and Deals
+- [x] Phase 3b · Survival Hub and Deals
 - [ ] Phase 3c · Home, Map, Chat, Profile
 - [ ] Phase 4 · State and mock data
 - [ ] Back end · Database
