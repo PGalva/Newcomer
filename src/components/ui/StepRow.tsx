@@ -43,6 +43,8 @@ export function StepRow({ number, title, meta, state, tint = 'mint', onToggle, c
         {number}
       </span>
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+        {/* The orange ring alone didn't explain itself in review, so the next step is also labelled in text */}
+        {state === 'next' && <span className="text-[11px] leading-[14px] font-bold tracking-[1.2px] text-action-start uppercase">Next step</span>}
         <span className="text-[15px] leading-[22px] font-bold text-ink">{title}</span>
         <span className="text-caption text-ink-secondary">{meta}</span>
       </span>
@@ -57,7 +59,6 @@ export function StepRow({ number, title, meta, state, tint = 'mint', onToggle, c
       >
         {done && <Check size={16} strokeWidth={2.4} />}
       </span>
-      {state === 'next' && <span className="sr-only">(next step)</span>}
     </button>
   )
 }
