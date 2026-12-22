@@ -167,6 +167,8 @@ See it yourself: React DevTools → ⚛ Components → ⚙ → "Highlight update
 | **Spreading an object into props** | `<DealCard {...d} />` | Passes every field of `d` as a prop with the same name. |
 | **Disclosure pattern** | `NextStepCard.tsx` | `aria-expanded` + `aria-controls` on the button that shows/hides "What you'll need". |
 | **Co-located components** | `screens/hub/NextStepCard.tsx` | Used by one screen only, so it lives next to it, not in `components/ui`. |
+| **`useCallback`** | `closeToast` in `HubScreen.tsx` | Keeps the same function between renders. The Toast's effect depends on `onClose`; a new function every render would restart its 5 s timer. |
+| **Effect dependencies** | `Toast.tsx` | `[message, duration, onClose]`: the effect re-runs (and cleans up the old timer) only when one of these changes. |
 
 **Phase 3b questions**
 
