@@ -1,32 +1,44 @@
-# React + TypeScript + Vite
+# Newcomer
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+A hyper-local community app for people who just moved to a new city: a survival checklist for the first weeks, a Q&A feed with neighbours who have "been there", meetups, local deals and group chats. First city: West Vancouver, BC.
 
-Currently, two official plugins are available:
+Designed in Figma, built by Pedro Barbosa (UX Engineer) as a design-to-code case study.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Stack
 
-## React Compiler
+React 19 · Vite · TypeScript · Tailwind CSS v4 · shadcn/ui conventions (Radix primitives) · lucide-react · React Router · Storybook 11
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Mobile-first at 390px, touch targets ≥ 44px, text contrast ≥ 4.5:1.
 
-## Expanding the Oxlint configuration
+## Run it
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm install
+npm run dev              # app on http://localhost:5173
+npm run storybook        # component catalog on http://localhost:6006
+npm run build            # type-check + production build
+npm run build-storybook  # static catalog in storybook-static/
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+## How the project is documented
+
+| Where | What |
+|---|---|
+| [`CHANGELOG.md`](CHANGELOG.md) | What changed in each phase, in plain language |
+| [`docs/adr/`](docs/adr/README.md) | Architecture Decision Records: why each technical choice was made |
+| [`docs/LEARNING.md`](docs/LEARNING.md) | Study guide: React concepts introduced in each phase, with questions |
+| Pull requests | One branch + PR per phase, one commit per component |
+
+## Roadmap
+
+- [x] Phase 0 · Setup
+- [x] Phase 1 · Design tokens from Figma
+- [x] Phase 2a · Core components + Storybook
+- [ ] Phase 2b · Pattern and card components
+- [ ] Phase 3 · Screens and routes
+- [ ] Phase 4 · State and mock data
+- [ ] Back end · Database
+
+## Design source
+
+Figma file `Newcomer` (v2): `01 Foundations` → tokens, `02 Components` → `src/components/ui`, `03 Flows` → screens. Each component and story names its Figma node ID.
