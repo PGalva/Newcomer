@@ -15,15 +15,21 @@ export function WelcomeScreen() {
   const slide = welcomeSlides[index]
 
   return (
-    <main className="relative flex min-h-dvh flex-col overflow-hidden">
-      <header className="relative z-10 flex items-center justify-between px-4 pt-[26px]">
-        <Logo />
-        <Link to="/onboarding/location" className="grid min-h-11 place-items-center px-1 text-label text-ink">
-          Skip
-        </Link>
-      </header>
-
-      <Collage />
+    <main className="flex min-h-dvh flex-col overflow-x-hidden">
+      {/*
+        The collage takes real space in the layout (560px, as in the Figma frame).
+        If it were absolutely positioned over the page, a short screen would pull
+        the bottom copy up on top of the flags. Now short screens scroll instead.
+      */}
+      <div className="relative h-[560px] shrink-0">
+        <Collage />
+        <header className="relative flex items-center justify-between px-4 pt-[26px]">
+          <Logo />
+          <Link to="/onboarding/location" className="grid min-h-11 place-items-center px-1 text-label text-ink">
+            Skip
+          </Link>
+        </header>
+      </div>
 
       <section className="relative mt-auto flex flex-col gap-5 px-5 pb-7">
         {/* aria-live: screen readers announce the new copy when the slide changes */}
@@ -68,7 +74,7 @@ export function WelcomeScreen() {
 function Collage() {
   const flag = 'absolute rounded-full object-cover shadow-float'
   return (
-    <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[560px]">
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0">
       <img src="/images/flag-portugal.png" alt="" className={cn(flag, 'top-24 left-12 size-[150px]')} />
       {/* Italy is three CSS stripes (handoff) */}
       <span className={cn(flag, 'top-[158px] left-[294px] flex size-28 overflow-hidden')}>
