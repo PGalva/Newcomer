@@ -66,6 +66,13 @@
   --nc-glass: rgba(255, 255, 255, 0.22); /* Field input, Chip Tone=Glass */
   --nc-glass-strong: rgba(255, 255, 255, 0.85); /* IconButton Style=Glass */
   --nc-nav-icon: #b9b7c6; /* BottomNav inactive icon */
+  --nc-step-todo: #d6cedd; /* StepRow Todo ring */
+  --nc-peach-body: #5b3a26; /* AlertCard Peach body, scam warning body */
+  --nc-peach-strong: #7c2d12; /* scam warning title + link */
+  --nc-pink-body: #5b2a3c; /* AlertCard Pink body */
+  --nc-eyebrow-indigo: #a5b4fc; /* eyebrow on dark cards */
+  --nc-progress-track: #f3e8ff; /* ProgressCard ring track */
+  --nc-mark-border: #1e1b4b; /* DealCard store mark */
 
   /* Gradientes */
   --nc-grad-action: linear-gradient(90deg, var(--nc-action-start), var(--nc-action-end));
@@ -75,6 +82,7 @@
   --nc-grad-splash: linear-gradient(180deg, #ff8a3d 0%, #f27e8a 45%, #d55cff 100%);
   --nc-grad-tab: linear-gradient(90deg, #ff8a3d, #a12dc9);
   --nc-grad-avatar: linear-gradient(135deg, #ff8a3d 0%, #c04cfd 71.43%);
+  --nc-grad-step-done: linear-gradient(135deg, #d9480f 0%, #a12dc9 71.43%);
   --nc-grad-residency: linear-gradient(90deg, #be185d, #a12dc9);
   --nc-grad-hub: linear-gradient(180deg, #f3eeff 0%, #fbf9ff 20%, #ffffff 34%);
 }
@@ -136,6 +144,13 @@
   --color-glass: var(--nc-glass);
   --color-glass-strong: var(--nc-glass-strong);
   --color-nav-icon: var(--nc-nav-icon);
+  --color-step-todo: var(--nc-step-todo);
+  --color-peach-body: var(--nc-peach-body);
+  --color-peach-strong: var(--nc-peach-strong);
+  --color-pink-body: var(--nc-pink-body);
+  --color-eyebrow-indigo: var(--nc-eyebrow-indigo);
+  --color-progress-track: var(--nc-progress-track);
+  --color-mark-border: var(--nc-mark-border);
 
   /* Raios do Figma: rounded-card, rounded-sheet... */
   --radius-tile: 16px;
@@ -214,6 +229,7 @@
 @utility bg-grad-splash { background-image: var(--nc-grad-splash); }
 @utility bg-grad-tab { background-image: var(--nc-grad-tab); }
 @utility bg-grad-avatar { background-image: var(--nc-grad-avatar); }
+@utility bg-grad-step-done { background-image: var(--nc-grad-step-done); }
 @utility bg-grad-residency { background-image: var(--nc-grad-residency); }
 @utility bg-grad-hub { background-image: var(--nc-grad-hub); }
 
