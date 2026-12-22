@@ -21,7 +21,7 @@ export function HubScreen() {
   const Arrow = Icon['arrow-up-right']
 
   return (
-    <main className="flex flex-col gap-5 bg-grad-hub px-5 pt-4">
+    <main className="flex flex-1 flex-col gap-5 bg-grad-hub px-5 pt-4 pb-[110px]">
       <header className="flex min-h-11 items-center justify-between">
         <Logo />
         {city && <LocationPill city={city.name} />}

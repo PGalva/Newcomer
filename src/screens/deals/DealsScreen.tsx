@@ -38,7 +38,7 @@ export function DealsScreen() {
   const { search: SearchIcon, filter: FilterIcon } = Icon
 
   return (
-    <main className="flex flex-col gap-4 px-5 pt-4">
+    <main className="flex flex-1 flex-col gap-4 px-5 pt-4 pb-[110px]">
       <header className="flex items-center justify-between">
         <IconButton icon="back" aria-label="Back to Survival Hub" onClick={() => navigate('/hub')} />
         {city && <LocationPill city={city.name} />}
