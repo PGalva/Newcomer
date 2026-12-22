@@ -73,6 +73,10 @@
   --nc-eyebrow-indigo: #a5b4fc; /* eyebrow on dark cards */
   --nc-progress-track: #f3e8ff; /* ProgressCard ring track */
   --nc-mark-border: #1e1b4b; /* DealCard store mark */
+  --nc-action-text: #b23a0a; /* outline action button label (Welcome Login) */
+  --nc-panel-line: #b8501a; /* divider on the orange panel */
+  --nc-panel-ink: #3f2414; /* body text on the orange panel */
+  --nc-radio-ring: #e4dce0; /* unselected city radio */
 
   /* Gradientes */
   --nc-grad-action: linear-gradient(90deg, var(--nc-action-start), var(--nc-action-end));
@@ -151,6 +155,10 @@
   --color-eyebrow-indigo: var(--nc-eyebrow-indigo);
   --color-progress-track: var(--nc-progress-track);
   --color-mark-border: var(--nc-mark-border);
+  --color-action-text: var(--nc-action-text);
+  --color-panel-line: var(--nc-panel-line);
+  --color-panel-ink: var(--nc-panel-ink);
+  --color-radio-ring: var(--nc-radio-ring);
 
   /* Raios do Figma: rounded-card, rounded-sheet... */
   --radius-tile: 16px;

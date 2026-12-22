@@ -103,3 +103,39 @@ Why `text-ink` and not `text-text`? See [ADR 0003](adr/0003-semantic-token-namin
 1. In the Checklist story, what would break if each StepRow kept its own `useState` for "done"?
 2. Why is `going + (joined ? 1 : 0)` computed in EventRow instead of the parent passing an already-updated number? Which option is better when there's a back end?
 3. Try `<QuestionCard variant="scam" tags={[...]} />` without `flaggedBy`. Read the TypeScript error: what is it telling you?
+
+---
+
+## Phase 3a · Onboarding screens, routing and Context
+
+**Core idea:** screens are just components assembled from the design system; React Router decides **which** screen renders for a URL; a Context shares data **between** screens ([ADR 0010](adr/0010-onboarding-context-localstorage.md)).
+
+Read in this order: `main.tsx` → `router.tsx` → `layouts/AppShell.tsx` → `context/OnboardingContext.tsx` → `hooks/useLocalStorage.ts` → the four files in `screens/onboarding/` → `screens/hub/HubScreen.tsx`.
+
+> `App.tsx` (the Phase 1 token page) was removed; Storybook now documents the tokens.
+
+### New React concepts in this phase
+
+| Concept | Where to see it | One-line explanation |
+|---|---|---|
+| **Routing** | `router.tsx` | A list of `{ path, element }`. Nested children render inside the parent's `<Outlet />`. |
+| **Navigating** | `<Link>`, `useNavigate()`, `<Navigate>` | Link = the user clicks; `navigate()` = code decides (after submit); `<Navigate>` = redirect while rendering (route guard in Hub). |
+| **`useEffect` + cleanup** | `SplashScreen.tsx` | Runs after paint. Returning a function cancels the timer if the user taps first or leaves. |
+| **Context** | `OnboardingContext.tsx` | `createContext` + a Provider high in the tree + `useContext` anywhere below. Avoids passing props through screens that don't care. |
+| **Custom hooks** | `useLocalStorage.ts`, `useOnboarding()` | Functions starting with `use` that combine other hooks. Reusable logic, not reusable UI. |
+| **Lazy state initializer** | `useState(() => JSON.parse(...))` | The function runs only on the first render. |
+| **`useMemo`** | Provider `value` | Keeps the same object between renders unless `state` changed, so readers don't re-render for nothing. |
+| **Controlled vs uncontrolled forms** | Location search vs Login form | Controlled when the UI reacts while typing (filtering); uncontrolled + `FormData` when you only need values on submit. |
+| **Draft vs committed state** | `LocationScreen.tsx` | Choices live in `useState` until Continue commits them to the Context. |
+| **`event.preventDefault()`** | `LoginScreen.tsx` | A `<form>` submit reloads the page by default; in a SPA we stop that and navigate ourselves. |
+
+### Try it
+
+1. Run `npm run dev`, go through the flow, pick a city, then **reload** on `/hub`. Open DevTools → Application → Local Storage → `nc.onboarding`.
+2. Click "Reset onboarding (dev)" and open `/hub` directly: the route guard sends you back.
+
+**Phase 3a questions**
+
+1. Why does the Splash `useEffect` return `() => clearTimeout(timer)`? What would happen in React StrictMode (which mounts components twice in dev) without it?
+2. Location keeps `cityId` in local state and only writes to the Context on Continue. What would change for the user if it wrote to the Context on every tap?
+3. The Context stores `cityId`, not the whole `city` object. What problem does that avoid?
