@@ -34,7 +34,7 @@ npm run build-storybook  # static catalog in storybook-static/
 - [x] Phase 0 · Setup
 - [x] Phase 1 · Design tokens from Figma
 - [x] Phase 2a · Core components + Storybook
-- [ ] Phase 2b · Pattern and card components
+- [x] Phase 2b · Pattern and card components
 - [ ] Phase 3 · Screens and routes
 - [ ] Phase 4 · State and mock data
 - [ ] Back end · Database

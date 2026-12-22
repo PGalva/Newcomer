@@ -14,3 +14,4 @@ Format: lightweight [MADR](https://adr.github.io/madr/). Copy `0000-template.md`
 | [0006](0006-storybook-component-catalog.md) | Storybook as the component catalog | Accepted | 2 |
 | [0007](0007-lucide-icons.md) | lucide-react for the Figma icon set | Accepted | 2 |
 | [0008](0008-component-build-order.md) | Build components before screens | Accepted | 2 |
+| [0009](0009-stateless-pattern-components.md) | Pattern components are stateless: data in, events out | Accepted | 2b |

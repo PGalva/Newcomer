@@ -2,6 +2,17 @@
 
 What changed in each phase, in plain language. Technical reasons live in [`docs/adr/`](docs/adr/README.md).
 
+## Phase 2b · Pattern and card components — 2026-12-22
+
+The remaining 9 components from `02 Components`, built on top of the 2a core components.
+
+- **Patterns:** StepRow, AlertCard, EventRow, ChatRow, ArchTile.
+- **Cards:** QuestionCard, DealCard, EmergencyCard, ProgressCard.
+- **Architecture:** interactive components hold no state; the screen owns it and passes it down ([ADR 0009](docs/adr/0009-stateless-pattern-components.md)).
+- **Accessibility:** checklist rows are checkboxes, the progress ring is a progressbar, Join/Save are toggle buttons with specific labels, emergency numbers are one-tap `tel:` links.
+- **Known gap:** photos (events, groups, avatars) and two decorative Figma ellipses can't be downloaded from Figma in this environment; components show placeholders until Phase 3 exports the images.
+- Evidence: [`docs/screenshots/phase-2b-pattern-components.png`](docs/screenshots/phase-2b-pattern-components.png).
+
 ## Phase 2a · Core components — 2026-12-19
 
 The first 8 building blocks from the Figma page `02 Components › Core components`, each with every Figma variant and a Storybook page.
