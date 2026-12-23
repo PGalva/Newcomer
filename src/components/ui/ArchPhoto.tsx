@@ -7,8 +7,9 @@ import { cn } from '@/lib/utils'
  *   m = "Mini tile" in the profile hero (247:703), 54 × 72
  * Same idea as ArchTile (orange frame, arch top) without name or badge.
  * The inner photo sits 3px inside the frame, with a 2px smaller bottom radius.
+ * inline-block: a <span> ignores width/height unless it's a block or a flex item.
  */
-const archVariants = cva('relative shrink-0 overflow-hidden rounded-t-full bg-orange p-[3px]', {
+const archVariants = cva('relative inline-block shrink-0 overflow-hidden rounded-t-full bg-orange p-[3px]', {
   variants: {
     size: {
       s: 'h-12 w-10 rounded-b-[10px]',
