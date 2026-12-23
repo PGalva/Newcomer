@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import { Icon, ICON_STROKE } from '@/components/icons'
 import { cn } from '@/lib/utils'
 import { Avatar } from './Avatar'
@@ -21,13 +22,16 @@ type BaseProps = {
   time: string
   question: string
   answerCount: number
+  /** Thread route. Makes the whole card clickable (stretched link) */
+  to?: string
   className?: string
 }
 
 type AnswerVariant = {
   variant: 'answer'
   tags: { label: string; tone: ChipTone }[]
-  topAnswer: Person & { badge: string; text: string; helpful: number }
+  /** Most helpful answer so far; omitted while nobody has answered */
+  topAnswer?: Person & { badge: string; text: string; helpful: number }
   onAnswer?: () => void
 }
 
@@ -41,17 +45,23 @@ type ScamVariant = {
 type MeetupVariant = {
   variant: 'meetup'
   tags: { label: string; tone: ChipTone }[]
+  /** People interested, not counting the user */
+  interested: number
+  joined: boolean
   onJoin?: () => void
 }
 
 export type QuestionCardProps = BaseProps & (AnswerVariant | ScamVariant | MeetupVariant)
 
 export function QuestionCard(props: QuestionCardProps) {
-  const { author, time, question, answerCount, className } = props
-  const answers = `${answerCount} ${answerCount === 1 ? 'answer' : 'answers'}`
+  const { author, time, question, answerCount, to, className } = props
+  const footerLabel =
+    props.variant === 'meetup'
+      ? `${props.interested + (props.joined ? 1 : 0)} interested`
+      : `${answerCount} ${answerCount === 1 ? 'answer' : 'answers'}`
 
   return (
-    <article className={cn('flex flex-col gap-3 rounded-card bg-surface p-4', className)}>
+    <article className={cn('relative flex flex-col gap-3 rounded-card bg-surface p-4', className)}>
       <header className="flex items-center gap-2.5">
         <Avatar name={author.name} src={author.avatar} ring="gradient" size={42} />
         <div className="flex min-w-0 flex-1 flex-col">
@@ -61,7 +71,15 @@ export function QuestionCard(props: QuestionCardProps) {
         <p className="text-caption text-ink-muted">{time}</p>
       </header>
 
-      <p className="text-body-l text-ink">{question}</p>
+      {to ? (
+        // Stretched link: the ::after covers the whole card, so tapping anywhere
+        // opens the thread. Buttons below sit above it with `relative z-10`.
+        <Link to={to} className="text-body-l text-ink after:absolute after:inset-0 after:rounded-card after:content-['']">
+          {question}
+        </Link>
+      ) : (
+        <p className="text-body-l text-ink">{question}</p>
+      )}
 
       {/* Inside each branch TypeScript knows which props exist ("narrowing") */}
       {props.variant !== 'scam' && (
@@ -74,17 +92,23 @@ export function QuestionCard(props: QuestionCardProps) {
         </div>
       )}
 
-      {props.variant === 'answer' && <TopAnswer answer={props.topAnswer} />}
+      {props.variant === 'answer' && props.topAnswer && <TopAnswer answer={props.topAnswer} />}
       {props.variant === 'scam' && <ScamWarning flaggedBy={props.flaggedBy} href={props.redFlagsHref} />}
 
       <footer className="flex items-center justify-between">
-        <p className="text-body-s text-ink-secondary">{answers}</p>
+        <p className="text-body-s text-ink-secondary">{footerLabel}</p>
         {props.variant === 'meetup' ? (
-          <Button variant="primary-arrow" size="m" onClick={props.onJoin}>
-            I'm in
+          <Button
+            variant={props.joined ? 'outline' : 'primary-arrow'}
+            size="m"
+            aria-pressed={props.joined}
+            onClick={props.onJoin}
+            className="relative z-10"
+          >
+            {props.joined ? "You're in" : "I'm in"}
           </Button>
         ) : (
-          <Button variant="outline" size="m" onClick={props.onAnswer}>
+          <Button variant="outline" size="m" onClick={props.onAnswer} className="relative z-10">
             Answer
           </Button>
         )}
@@ -95,7 +119,7 @@ export function QuestionCard(props: QuestionCardProps) {
 
 /* Small internal components: not exported, they only make QuestionCard readable */
 
-function TopAnswer({ answer }: { answer: AnswerVariant['topAnswer'] }) {
+function TopAnswer({ answer }: { answer: NonNullable<AnswerVariant['topAnswer']> }) {
   return (
     <div className="flex flex-col gap-1.5 rounded-tile bg-subtle p-3">
       <div className="flex items-center gap-1.5">
@@ -120,7 +144,7 @@ function ScamWarning({ flaggedBy, href }: { flaggedBy: number; href: string }) {
         <p className="text-label-s text-peach-strong">Likely a scam · flagged by {flaggedBy} veterans</p>
         <p className="text-body-s text-peach-body">
           Never pay before viewing.{' '}
-          <a href={href} className="font-bold text-peach-strong underline">
+          <a href={href} className="relative z-10 font-bold text-peach-strong underline">
             Rental red flags
           </a>
         </p>

@@ -17,3 +17,5 @@ Format: lightweight [MADR](https://adr.github.io/madr/). Copy `0000-template.md`
 | [0009](0009-stateless-pattern-components.md) | Pattern components are stateless: data in, events out | Accepted | 2b |
 | [0010](0010-onboarding-context-localstorage.md) | Onboarding state in React Context, persisted in localStorage | Accepted | 3a |
 | [0011](0011-independent-contexts.md) | One context per concern: Checklist and Saved next to Onboarding | Accepted | 3b |
+| [0012](0012-maplibre-openfreemap.md) | Real map with MapLibre GL JS and OpenFreeMap tiles | Accepted | 3c-1 |
+| [0013](0013-community-context.md) | Community state (questions, answers, helpful) in its own context | Accepted | 3c-1 |

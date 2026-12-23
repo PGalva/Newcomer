@@ -63,7 +63,9 @@ export const Meetup = meta.story({
     author: { name: 'Rafael Costa', residency: 'In BC 3 months' },
     time: '1h',
     question: 'Anyone up for a Seawall walk this Saturday? Coffee after at Ambleside.',
-    answerCount: 3,
+    answerCount: 0,
+    interested: 4,
+    joined: false,
     tags: [
       { label: 'Social', tone: 'pink' },
       { label: 'North Vancouver', tone: 'neutral' },

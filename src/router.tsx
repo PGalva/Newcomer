@@ -1,8 +1,11 @@
 import { createBrowserRouter, Navigate } from 'react-router'
 import { AppShell } from '@/layouts/AppShell'
+import { RequireCity } from '@/layouts/RequireCity'
 import { TabLayout } from '@/layouts/TabLayout'
 import { ComingSoonScreen } from '@/screens/ComingSoonScreen'
 import { DealsScreen } from '@/screens/deals/DealsScreen'
+import { HomeScreen } from '@/screens/home/HomeScreen'
+import { QuestionThreadScreen } from '@/screens/home/QuestionThreadScreen'
 import { HubScreen } from '@/screens/hub/HubScreen'
 import { LocationScreen } from '@/screens/onboarding/LocationScreen'
 import { LoginScreen } from '@/screens/onboarding/LoginScreen'
@@ -11,9 +14,11 @@ import { WelcomeScreen } from '@/screens/onboarding/WelcomeScreen'
 
 /*
  * Routes from the handoff (section 2).
- *  AppShell        -> 390px column for everything
- *    onboarding    -> full-screen, no nav
- *    TabLayout     -> BottomNav + "must have a city" guard
+ *  AppShell            -> 390px column for everything
+ *    onboarding        -> full-screen, no nav
+ *    RequireCity       -> "must have a city" guard
+ *      TabLayout       -> BottomNav (Hub, Deals, Home, Map, Chat, Profile)
+ *      detail screens  -> no nav (question thread)
  */
 export const router = createBrowserRouter([
   {
@@ -24,13 +29,26 @@ export const router = createBrowserRouter([
       { path: '/login', element: <LoginScreen /> },
       { path: '/onboarding/location', element: <LocationScreen /> },
       {
-        element: <TabLayout />,
+        element: <RequireCity />,
         children: [
-          { path: '/hub', element: <HubScreen /> },
-          { path: '/hub/deals', element: <DealsScreen /> },
-          { path: '/home', element: <ComingSoonScreen title="Home" phase="Phase 3c" /> },
-          { path: '/chat', element: <ComingSoonScreen title="Chat" phase="Phase 3c" /> },
-          { path: '/profile', element: <ComingSoonScreen title="Profile" phase="Phase 3c" /> },
+          {
+            element: <TabLayout />,
+            children: [
+              { path: '/hub', element: <HubScreen /> },
+              { path: '/hub/deals', element: <DealsScreen /> },
+              { path: '/home', element: <HomeScreen /> },
+              {
+                path: '/home/meetups',
+                // Code splitting: the map library (~270 KB gzipped) is downloaded only
+                // when someone opens this screen, not on the splash.
+                lazy: () => import('@/screens/meetups/MeetupsScreen').then((m) => ({ Component: m.MeetupsScreen })),
+              },
+              { path: '/chat', element: <ComingSoonScreen title="Chat" phase="Phase 3c-2" /> },
+              { path: '/profile', element: <ComingSoonScreen title="Profile" phase="Phase 3c-2" /> },
+            ],
+          },
+          // :id is a URL parameter, read with useParams() in the screen
+          { path: '/home/questions/:id', element: <QuestionThreadScreen /> },
         ],
       },
       // Unknown URL: back to the start instead of a blank page
