@@ -2,7 +2,8 @@ import { createBrowserRouter, Navigate } from 'react-router'
 import { AppShell } from '@/layouts/AppShell'
 import { RequireCity } from '@/layouts/RequireCity'
 import { TabLayout } from '@/layouts/TabLayout'
-import { ComingSoonScreen } from '@/screens/ComingSoonScreen'
+import { ChatListScreen } from '@/screens/chat/ChatListScreen'
+import { ChatThreadScreen } from '@/screens/chat/ChatThreadScreen'
 import { DealsScreen } from '@/screens/deals/DealsScreen'
 import { HomeScreen } from '@/screens/home/HomeScreen'
 import { QuestionThreadScreen } from '@/screens/home/QuestionThreadScreen'
@@ -11,6 +12,7 @@ import { LocationScreen } from '@/screens/onboarding/LocationScreen'
 import { LoginScreen } from '@/screens/onboarding/LoginScreen'
 import { SplashScreen } from '@/screens/onboarding/SplashScreen'
 import { WelcomeScreen } from '@/screens/onboarding/WelcomeScreen'
+import { ProfileScreen } from '@/screens/profile/ProfileScreen'
 
 /*
  * Routes from the handoff (section 2).
@@ -18,7 +20,7 @@ import { WelcomeScreen } from '@/screens/onboarding/WelcomeScreen'
  *    onboarding        -> full-screen, no nav
  *    RequireCity       -> "must have a city" guard
  *      TabLayout       -> BottomNav (Hub, Deals, Home, Map, Chat, Profile)
- *      detail screens  -> no nav (question thread)
+ *      detail screens  -> no nav (question thread, one chat)
  */
 export const router = createBrowserRouter([
   {
@@ -43,12 +45,14 @@ export const router = createBrowserRouter([
                 // when someone opens this screen, not on the splash.
                 lazy: () => import('@/screens/meetups/MeetupsScreen').then((m) => ({ Component: m.MeetupsScreen })),
               },
-              { path: '/chat', element: <ComingSoonScreen title="Chat" phase="Phase 3c-2" /> },
-              { path: '/profile', element: <ComingSoonScreen title="Profile" phase="Phase 3c-2" /> },
+              { path: '/chat', element: <ChatListScreen /> },
+              { path: '/profile', element: <ProfileScreen /> },
             ],
           },
           // :id is a URL parameter, read with useParams() in the screen
           { path: '/home/questions/:id', element: <QuestionThreadScreen /> },
+          // Groups, DMs and meetup chats share one screen; the id says which
+          { path: '/chat/:id', element: <ChatThreadScreen /> },
         ],
       },
       // Unknown URL: back to the start instead of a blank page
