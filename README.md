@@ -6,7 +6,7 @@ Designed in Figma, built by Pedro Barbosa (UX Engineer) as a design-to-code case
 
 ## Stack
 
-React 19 · Vite · TypeScript · Tailwind CSS v4 · shadcn/ui conventions (Radix primitives) · lucide-react · React Router · Storybook 11
+React 19 · Vite · TypeScript · Tailwind CSS v4 · shadcn/ui conventions (Radix primitives) · lucide-react · React Router · MapLibre GL JS · Storybook 11
 
 Mobile-first at 390px, touch targets ≥ 44px, text contrast ≥ 4.5:1.
 
@@ -37,7 +37,8 @@ npm run build-storybook  # static catalog in storybook-static/
 - [x] Phase 2b · Pattern and card components
 - [x] Phase 3a · Onboarding screens (Splash, Welcome, Login, Location)
 - [x] Phase 3b · Survival Hub and Deals
-- [ ] Phase 3c · Home, Map, Chat, Profile
+- [x] Phase 3c-1 · Home, Meetups map, Question thread
+- [ ] Phase 3c-2 · Chat, Group chat, Profile
 - [ ] Phase 4 · State and mock data
 - [ ] Back end · Database
 

@@ -2,6 +2,16 @@
 
 What changed in each phase, in plain language. Technical reasons live in [`docs/adr/`](docs/adr/README.md).
 
+## Phase 3c-1 · Community: Home, Meetups map, Question thread — 2026-12-23
+
+- **Home:** Q&A feed with filters, a composer that posts a question and opens it, and the floating Ask button.
+- **Question thread:** answers sorted by most helpful or most recent, Helpful and Reply, new answers, report and copy-link menu.
+- **Meetups map:** a real map (MapLibre + OpenFreeMap) with host-photo pins and a draggable bottom sheet; joining from the feed shows "Joined" on the map ([ADR 0012](docs/adr/0012-maplibre-openfreemap.md)).
+- **State:** `CommunityContext` for questions and answers ([ADR 0013](docs/adr/0013-community-context.md)).
+- **Performance:** the map library loads only when the map screen opens.
+- **Fixes vs Figma:** the floating Ask button covered the last card's "I'm in"; the meetup card footer shows "N interested".
+- Evidence: [`docs/screenshots/phase-3c1-figma-vs-code.png`](docs/screenshots/phase-3c1-figma-vs-code.png) (map shown in its offline fallback; the live map needs network access to OpenFreeMap).
+
 ## Phase 3b · Survival Hub and Deals — 2026-12-22
 
 - **Survival Hub:** progress ring, Next step card with "What you'll need", the 7-step checklist, Watch out alerts and the emergency card. Ticking a step updates the ring and moves the next step.

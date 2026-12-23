@@ -175,3 +175,40 @@ See it yourself: React DevTools → ⚛ Components → ⚙ → "Highlight update
 1. The Deals search text is `useState` in the screen, but saved deals are in a Context. What question did we ask to decide each one?
 2. Why does `SavedContext` store `string[]` instead of a `Set<string>`? (Hint: what does `localStorage` store?)
 3. `TabLayout` returns `<Navigate>` when there's no city. Why is this better than putting the same check inside HubScreen, DealsScreen, HomeScreen…?
+
+---
+
+## Phase 3c-1 · Community: Home, Meetups map, Question thread
+
+**Core idea:** URLs carry identity (`/home/questions/:id`), refs reach the real DOM (focus an input), heavy libraries load on demand, and third-party code stays behind one component ([ADR 0012](adr/0012-maplibre-openfreemap.md), [ADR 0013](adr/0013-community-context.md)).
+
+Read in this order: `router.tsx` → `layouts/RequireCity.tsx` → `context/CommunityContext.tsx` → `screens/home/HomeScreen.tsx` → `QuestionThreadScreen.tsx` → `screens/meetups/MeetupsScreen.tsx` → `MeetupsMap.tsx` → `BottomSheet.tsx`.
+
+### New React concepts in this phase
+
+| Concept | Where to see it | One-line explanation |
+|---|---|---|
+| **URL parameters** | `/home/questions/:id` + `useParams()` | The id lives in the URL, so a thread survives a reload and can be shared. |
+| **Router state** | `navigate(url, { state: { focusComposer: true } })` | Pass a hint to the next screen without putting it in the URL. |
+| **`useRef` for DOM access** | Ask button → `composerRef.current.focus()` | A ref points at the real element; changing it doesn't re-render. |
+| **Refs for many elements** | `rowRefs` in `MeetupsScreen.tsx` | An object of refs keyed by id, to scroll a list row into view. |
+| **Code splitting** | `lazy: () => import(...)` in `router.tsx` | The map screen and MapLibre are separate files, downloaded on first visit. |
+| **Wrapping a third-party library** | `MeetupsMap.tsx` | Only this file knows MapLibre exists; the screen speaks in events and ids. |
+| **Graceful failure** | `onError → setFailed(true)` | If WebGL/tiles fail, show the Figma map and keep the list usable. |
+| **Pointer events** | `BottomSheet.tsx` | `pointerdown / move / up` + `setPointerCapture` for drag; tap vs drag decided by distance. |
+| **Stretched link** | `QuestionCard` `to` prop | A link's `::after` covers the card; buttons stay clickable with `relative z-10`. |
+| **Copying a Set** | `toggleFilter` | `new Set(prev)` before `add/delete`, same rule as objects and arrays. |
+| **Nested immutable updates** | `CommunityContext.toggleHelpful` | `map` the questions, spread the one that changes, `map` its answers. |
+| **Unions catching mistakes** | passing `onAnswer` to a meetup card | TypeScript rejected a prop the meetup variant doesn't have. |
+
+### Try it
+
+1. In DevTools → Network, open Home: no `maplibre-gl` file. Tap "Meetups & buddies": it downloads now.
+2. Tap "I'm in" on Rafael's card, open the map: the Lighthouse Park row says "Joined".
+3. Drag the sheet handle, or focus it with Tab and press ↑ / ↓.
+
+**Phase 3c-1 questions**
+
+1. Why is the thread id in the URL, but "focus the composer" in router state?
+2. `MeetupsMap` gets `events` and returns `onSelect(id)`. What would you change if we swapped MapLibre for Google Maps? What wouldn't change?
+3. Why does `toggleFilter` create `new Set(prev)` instead of calling `prev.add(f)`?
