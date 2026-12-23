@@ -1,12 +1,13 @@
 /** Mock data for the onboarding screens (replaced by the API in the back-end phase). */
 
-export type City = { id: string; name: string; newcomers: number }
+/** center: [longitude, latitude] used by the meetups map */
+export type City = { id: string; name: string; newcomers: number; center: [number, number] }
 
 export const cities: City[] = [
-  { id: 'vancouver', name: 'Vancouver', newcomers: 1240 },
-  { id: 'west-vancouver', name: 'West Vancouver', newcomers: 186 },
-  { id: 'north-vancouver', name: 'North Vancouver', newcomers: 412 },
-  { id: 'abbotsford', name: 'Abbotsford', newcomers: 298 },
+  { id: 'vancouver', name: 'Vancouver', newcomers: 1240, center: [-123.1207, 49.2827] },
+  { id: 'west-vancouver', name: 'West Vancouver', newcomers: 186, center: [-123.19, 49.333] },
+  { id: 'north-vancouver', name: 'North Vancouver', newcomers: 412, center: [-123.0728, 49.3200] },
+  { id: 'abbotsford', name: 'Abbotsford', newcomers: 298, center: [-122.3045, 49.0504] },
 ]
 
 export const arrivalOptions = [
