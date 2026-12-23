@@ -19,3 +19,5 @@ Format: lightweight [MADR](https://adr.github.io/madr/). Copy `0000-template.md`
 | [0011](0011-independent-contexts.md) | One context per concern: Checklist and Saved next to Onboarding | Accepted | 3b |
 | [0012](0012-maplibre-openfreemap.md) | Real map with MapLibre GL JS and OpenFreeMap tiles | Accepted | 3c-1 |
 | [0013](0013-community-context.md) | Community state (questions, answers, helpful) in its own context | Accepted | 3c-1 |
+| [0014](0014-chat-context.md) | Chat state in its own context, unread derived from read markers | Accepted | 3c-2 |
+| [0015](0015-profile-derived-state.md) | The Profile stores nothing: numbers and tabs are derived | Accepted | 3c-2 |

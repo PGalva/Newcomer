@@ -38,7 +38,7 @@ npm run build-storybook  # static catalog in storybook-static/
 - [x] Phase 3a · Onboarding screens (Splash, Welcome, Login, Location)
 - [x] Phase 3b · Survival Hub and Deals
 - [x] Phase 3c-1 · Home, Meetups map, Question thread
-- [ ] Phase 3c-2 · Chat, Group chat, Profile
+- [x] Phase 3c-2 · Chat, Group chat, Profile
 - [ ] Phase 4 · State and mock data
 - [ ] Back end · Database
 

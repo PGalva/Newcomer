@@ -2,6 +2,16 @@
 
 What changed in each phase, in plain language. Technical reasons live in [`docs/adr/`](docs/adr/README.md).
 
+## Phase 3c-2 · Chat, Group chat, Profile — 2026-12-23
+
+- **Chat & groups:** group tiles, message-requests banner and conversations, ordered by the latest message with unread badges ([ADR 0014](docs/adr/0014-chat-context.md)).
+- **One chat screen** for groups, direct messages and meetup chats: day pills, bubbles, sending, and "+" to share a meetup into the chat.
+- **Shared meetups:** "Join" on Camila's Brazilian picnic is the same action as on the map, and the picnic is now on the map too.
+- **Profile:** stats, Saved / Groups / Questions tabs, all derived from what you did elsewhere in the app ([ADR 0015](docs/adr/0015-profile-derived-state.md)). Settings → "Reset demo data" starts over.
+- **Fixes vs Figma:** Chat's "See all" opens the Profile's Groups tab; the profile shows your real numbers instead of fixed ones.
+- Camila Souza and Luana Ribeiro have no exported photo yet, so their avatars show initials.
+- Evidence: [`docs/screenshots/phase-3c2-figma-vs-code.png`](docs/screenshots/phase-3c2-figma-vs-code.png).
+
 ## Phase 3c-1 · Community: Home, Meetups map, Question thread — 2026-12-23
 
 - **Home:** Q&A feed with filters, a composer that posts a question and opens it, and the floating Ask button.
