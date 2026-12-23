@@ -10,7 +10,8 @@ What changed in each phase, in plain language. Technical reasons live in [`docs/
 - **State:** `CommunityContext` for questions and answers ([ADR 0013](docs/adr/0013-community-context.md)).
 - **Performance:** the map library loads only when the map screen opens.
 - **Fixes vs Figma:** the floating Ask button covered the last card's "I'm in"; the meetup card footer shows "N interested".
-- Evidence: [`docs/screenshots/phase-3c1-figma-vs-code.png`](docs/screenshots/phase-3c1-figma-vs-code.png) (map shown in its offline fallback; the live map needs network access to OpenFreeMap).
+- **Found in review:** the live map never loaded ("Worker failed to load"). MapLibre 6 runs in a Web Worker whose file Vite must be told about (`setWorkerUrl` + a `?url` import). Small tile errors no longer replace a working map, the fallback has "Try again", and the map frames every meetup between the filters and the sheet.
+- Evidence: [`docs/screenshots/phase-3c1-figma-vs-code.png`](docs/screenshots/phase-3c1-figma-vs-code.png) (the screenshot shows the offline fallback; the live map needs network access to OpenFreeMap).
 
 ## Phase 3b · Survival Hub and Deals — 2026-12-22
 

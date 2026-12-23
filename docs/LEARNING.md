@@ -194,7 +194,9 @@ Read in this order: `router.tsx` → `layouts/RequireCity.tsx` → `context/Comm
 | **Refs for many elements** | `rowRefs` in `MeetupsScreen.tsx` | An object of refs keyed by id, to scroll a list row into view. |
 | **Code splitting** | `lazy: () => import(...)` in `router.tsx` | The map screen and MapLibre are separate files, downloaded on first visit. |
 | **Wrapping a third-party library** | `MeetupsMap.tsx` | Only this file knows MapLibre exists; the screen speaks in events and ids. |
-| **Graceful failure** | `onError → setFailed(true)` | If WebGL/tiles fail, show the Figma map and keep the list usable. |
+| **Graceful failure** | `onError` + a `loaded` ref | Fatal errors before the map loads show the Figma map; a missing tile afterwards is only logged. |
+| **Web Workers** | `setWorkerUrl(maplibreWorkerUrl)` in `MeetupsMap.tsx` | MapLibre draws in a second JS thread loaded from its own file; the bundler renames that file, so we hand its URL over. |
+| **Vite `?url` imports** | `import x from '…/maplibre-gl-worker.mjs?url'` | Don't run this file: copy it into the build and give me its final URL. |
 | **Pointer events** | `BottomSheet.tsx` | `pointerdown / move / up` + `setPointerCapture` for drag; tap vs drag decided by distance. |
 | **Stretched link** | `QuestionCard` `to` prop | A link's `::after` covers the card; buttons stay clickable with `relative z-10`. |
 | **Copying a Set** | `toggleFilter` | `new Set(prev)` before `add/delete`, same rule as objects and arrays. |
@@ -212,3 +214,4 @@ Read in this order: `router.tsx` → `layouts/RequireCity.tsx` → `context/Comm
 1. Why is the thread id in the URL, but "focus the composer" in router state?
 2. `MeetupsMap` gets `events` and returns `onSelect(id)`. What would you change if we swapped MapLibre for Google Maps? What wouldn't change?
 3. Why does `toggleFilter` create `new Set(prev)` instead of calling `prev.add(f)`?
+4. The map bug only showed up when the map actually ran. Why did `tsc` and `vite build` both pass? What kind of check would have caught it?
