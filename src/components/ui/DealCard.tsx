@@ -82,13 +82,13 @@ export function DealCard({
           onClick={onToggleSave}
           className="absolute top-2 right-2 grid size-11 cursor-pointer place-items-center rounded-full bg-surface text-ink"
         >
-          <Heart size={20} strokeWidth={ICON_STROKE} className={cn(saved && 'fill-accent text-accent')} aria-hidden="true" />
+          <Heart size={20} strokeWidth={ICON_STROKE} className={cn(saved && 'fill-pink-ink text-pink-ink')} aria-hidden="true" />
         </button>
       </div>
 
       <div className="flex flex-col gap-2 px-4 pt-3.5 pb-4">
         <div className="flex items-center justify-between gap-2">
-          <h3 className="truncate text-[18px] leading-[26px] font-bold tracking-[-0.5px] text-ink">{name}</h3>
+          <h3 className="min-w-0 text-[18px] leading-[26px] font-bold tracking-[-0.5px] text-ink">{name}</h3>
           <Chip tone={tone} size="s">
             {kind}
           </Chip>
@@ -107,7 +107,7 @@ export function DealCard({
         <div className="flex items-center gap-2 rounded-[14px] bg-subtle px-2.5 py-2">
           <Avatar name={sharedBy.name} src={sharedBy.avatar} ring="none" size={24} />
           <p className="min-w-0 flex-1 text-caption text-neutral-ink">
-            Shared by {sharedBy.name} · confirmed by {confirmations}
+            Shared by <strong className="font-bold">{sharedBy.name}</strong> · confirmed by {confirmations}
           </p>
           <p className="text-[11px] leading-[14px] text-ink-muted">{checked}</p>
         </div>

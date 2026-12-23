@@ -2,6 +2,16 @@
 
 What changed in each phase, in plain language. Technical reasons live in [`docs/adr/`](docs/adr/README.md).
 
+## Phase 3b · Survival Hub and Deals — 2026-12-22
+
+- **Survival Hub:** progress ring, Next step card with "What you'll need", the 7-step checklist, Watch out alerts and the emergency card. Ticking a step updates the ring and moves the next step.
+- **Stores, discounts & tips:** search, category filters, tabs and saveable deal cards.
+- **State:** `ChecklistContext` and `SavedContext`, independent from onboarding and kept after reload ([ADR 0011](docs/adr/0011-independent-contexts.md)).
+- **Navigation:** fixed BottomNav on all tab screens; Home, Chat and Profile show a "soon" screen until 3c; unknown URLs go back to the start.
+- **Fixes:** long deal names wrap instead of being cut; saved heart in pink as in Figma.
+- **From Pedro's review:** the next checklist step is labelled "Next step" (the orange ring alone looked inconsistent), and unticking a done step shows an Undo toast instead of silently erasing progress. The Toast is a new component, not in Figma.
+- Evidence: [`docs/screenshots/phase-3b-figma-vs-code.png`](docs/screenshots/phase-3b-figma-vs-code.png) (Figma left, code right).
+
 ## Phase 3a · Onboarding screens — 2026-12-22
 
 The app has real screens and navigation for the first time.

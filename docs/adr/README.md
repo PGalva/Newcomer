@@ -16,3 +16,4 @@ Format: lightweight [MADR](https://adr.github.io/madr/). Copy `0000-template.md`
 | [0008](0008-component-build-order.md) | Build components before screens | Accepted | 2 |
 | [0009](0009-stateless-pattern-components.md) | Pattern components are stateless: data in, events out | Accepted | 2b |
 | [0010](0010-onboarding-context-localstorage.md) | Onboarding state in React Context, persisted in localStorage | Accepted | 3a |
+| [0011](0011-independent-contexts.md) | One context per concern: Checklist and Saved next to Onboarding | Accepted | 3b |
