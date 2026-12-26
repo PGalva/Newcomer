@@ -10,6 +10,8 @@
 # demo figures the screens show, because those crowds aren't real users here.
 # From then on Rails' counter_cache keeps them up to date (ADR 0018).
 
+abort "Refusing to load demo data with known passwords in production." if Rails.env.production?
+
 now = Time.current
 
 # "Sat 10:00" -> the next Saturday at 10:00 (today counts if it's still ahead)
@@ -36,7 +38,10 @@ ActiveRecord::Base.transaction do
   west_van = cities[:"west-vancouver"]
 
   # ---- People (mocks/community.ts) -------------------------------------------
-  # "allora" is the demo user (the web app's "me"); she signs in from Phase 4c.
+  # "allora" is the demo user (the web app's "me"). Sign in locally with
+  #   allora@newcomer.test / newcomer-demo
+  # Development and test only: these credentials must never reach production.
+  # Everyone else gets a random password nobody knows.
   people = [
     { handle: "allora", name: "Allora Carvalho", avatar_url: "/images/avatar-allora.png", residency: "New resident · in BC 3 weeks",
       arrival: "1-3-months", country: "Brazil",
@@ -51,7 +56,8 @@ ActiveRecord::Base.transaction do
     { handle: "diego", name: "Diego Ramírez", residency: "In BC 3 yrs · Latam BC WestVan" }
   ].to_h do |attrs|
     user = User.find_or_initialize_by(handle: attrs[:handle])
-    user.update!(attrs.merge(city: west_van))
+    password = attrs[:handle] == "allora" ? "newcomer-demo" : SecureRandom.base58(24)
+    user.update!(attrs.merge(city: west_van, email_address: "#{attrs[:handle]}@newcomer.test", password: password))
     [ attrs[:handle].tr("-", "_").to_sym, user ]
   end
   me = people[:allora]
