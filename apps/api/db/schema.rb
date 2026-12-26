@@ -10,9 +10,30 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_26_220002) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_26_220003) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "answer_votes", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "answer_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["answer_id"], name: "index_answer_votes_on_answer_id"
+    t.index ["user_id", "answer_id"], name: "index_answer_votes_on_user_id_and_answer_id", unique: true
+    t.index ["user_id"], name: "index_answer_votes_on_user_id"
+  end
+
+  create_table "answers", force: :cascade do |t|
+    t.bigint "question_id", null: false
+    t.bigint "author_id", null: false
+    t.text "body", null: false
+    t.integer "answer_votes_count", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["author_id"], name: "index_answers_on_author_id"
+    t.index ["question_id"], name: "index_answers_on_question_id"
+  end
 
   create_table "cities", force: :cascade do |t|
     t.string "slug", null: false
@@ -54,6 +75,23 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_220002) do
     t.index ["host_id"], name: "index_events_on_host_id"
   end
 
+  create_table "questions", force: :cascade do |t|
+    t.bigint "author_id", null: false
+    t.bigint "city_id"
+    t.bigint "event_id"
+    t.text "body", null: false
+    t.string "category", null: false
+    t.string "area"
+    t.integer "flagged_count", default: 0, null: false
+    t.integer "answers_count", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["author_id"], name: "index_questions_on_author_id"
+    t.index ["city_id"], name: "index_questions_on_city_id"
+    t.index ["created_at"], name: "index_questions_on_created_at"
+    t.index ["event_id"], name: "index_questions_on_event_id"
+  end
+
   create_table "users", force: :cascade do |t|
     t.string "handle", null: false
     t.string "name", null: false
@@ -71,9 +109,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_220002) do
     t.index ["handle"], name: "index_users_on_handle", unique: true
   end
 
+  add_foreign_key "answer_votes", "answers"
+  add_foreign_key "answer_votes", "users"
+  add_foreign_key "answers", "questions"
+  add_foreign_key "answers", "users", column: "author_id"
   add_foreign_key "event_joins", "events"
   add_foreign_key "event_joins", "users"
   add_foreign_key "events", "cities"
   add_foreign_key "events", "users", column: "host_id"
+  add_foreign_key "questions", "cities"
+  add_foreign_key "questions", "events"
+  add_foreign_key "questions", "users", column: "author_id"
   add_foreign_key "users", "cities"
 end
