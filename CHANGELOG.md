@@ -2,6 +2,15 @@
 
 What changed in each phase, in plain language. Technical reasons live in [`docs/adr/`](docs/adr/README.md).
 
+## Phase 4c-1 · Sign in and read endpoints — 2026-12-26
+
+- **Accounts and sessions** ([ADR 0019](docs/adr/0019-cookie-sessions.md)): sign up, sign in and sign out. The browser keeps a signed, httpOnly cookie that JavaScript can't read; signing out ends the session on the server. Wrong password and unknown email get the same answer, and sign-in is rate limited.
+- **Read endpoints**: cities, questions and threads, meetups, chats with their messages, deals and the checklist. Each item says what it means to you (`unreadCount`, `joinedByMe`, `savedByMe`, `helpfulByMe`, `done`).
+- **The JSON contract** ([ADR 0020](docs/adr/0020-json-contract-serializers.md)): plain Ruby serializers in camelCase, matching the web app's types. Only listed fields leave the API.
+- **Fast chat list**: one query for every unread badge and one for every last message, however many chats you have (a test checks it).
+- Demo login for local development: `allora@newcomer.test` / `newcomer-demo`.
+- **45 tests**; the web app doesn't call these endpoints yet (Phase 4d).
+
 ## Phase 4b · Data model — 2026-12-26
 
 - **14 tables** for everything the web app shows: cities, people, questions, answers and helpful votes, meetups and who joined them, conversations, memberships and messages, deals and saved deals, checklist steps and completions ([ADR 0018](docs/adr/0018-data-model.md)).

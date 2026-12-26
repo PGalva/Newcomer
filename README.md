@@ -34,7 +34,7 @@ npm run dev              # /api/* is proxied to Rails
 npm run storybook        # component catalog on http://localhost:6006
 ```
 
-Check the two talk to each other: open http://localhost:5173/api/v1/health.
+Check the two talk to each other: open http://localhost:5173/api/v1/health. Demo login: `allora@newcomer.test` / `newcomer-demo`.
 
 Tests: `cd apps/api && bin/ci` (lint, security, tests) · `cd apps/web && npm run build` (type check + build). Both run on every PR in GitHub Actions.
 
@@ -59,7 +59,8 @@ Tests: `cd apps/api && bin/ci` (lint, security, tests) · `cd apps/web && npm ru
 - [x] Phase 3c-2 · Chat, Group chat, Profile
 - [x] Phase 4a · Monorepo, Rails API, PostgreSQL, CI
 - [x] Phase 4b · Data model (migrations + seeds from the mocks)
-- [ ] Phase 4c · Authentication and JSON endpoints
+- [x] Phase 4c-1 · Sign in (cookie sessions) and read endpoints
+- [ ] Phase 4c-2 · Write endpoints (ask, answer, vote, join, message, save)
 - [ ] Phase 4d · Web app reads from the API
 - [ ] Phase 4e · Realtime chat (Action Cable)
 

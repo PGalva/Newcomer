@@ -345,3 +345,59 @@ Read in this order: `db/migrate/` (one file per group of tables) → `db/schema.
 3. `going_count` starts at 18 for the picnic but only one real person joined. When would that number be wrong, and how would you fix it once real users exist?
 4. Checklist colours and icons stay in the web app. What would change if they lived in the database?
 
+## Phase 4c-1 · Sign in and read endpoints
+
+**Core idea:** the browser proves who it is with a cookie it can't read, and each answer is shaped for the screen that asked ([ADR 0019](adr/0019-cookie-sessions.md), [ADR 0020](adr/0020-json-contract-serializers.md)).
+
+```
+POST /api/v1/session {emailAddress, password}
+  └─ User.authenticate_by → Session row → Set-Cookie: session_id=<signed id>; HttpOnly; SameSite=Lax
+GET /api/v1/conversations   (the browser sends the cookie by itself)
+  └─ Authentication#resume_session → Current.user → ConversationSerializer → JSON
+```
+
+Read in this order: `db/migrate/…_add_authentication.rb` → `app/models/user.rb` → `app/controllers/concerns/authentication.rb` → `sessions_controller.rb` → `app/serializers/application_serializer.rb` → `conversation_serializer.rb` → `Conversation.summaries_for` → `test/controllers/api/v1/`.
+
+### New concepts in this phase
+
+| Concept | Where to see it | One-line explanation |
+|---|---|---|
+| **`has_secure_password`** | `User` | Stores a bcrypt hash, never the password; `authenticate_by` checks it in constant time. |
+| **Signed cookie** | `cookies.signed.permanent[:session_id]` | Rails signs the value: the browser can carry it but can't change it. |
+| **`httpOnly` / `SameSite=Lax`** | `start_new_session_for` | JavaScript can't read it (XSS); other sites can't send it on POSTs (CSRF). |
+| **Server-side sessions** | `sessions` table | Signing out deletes the row, so a copied cookie stops working. |
+| **`CurrentAttributes`** | `Current.user` | Per-request global, reset after every request. |
+| **Concern** | `Authentication` | Shared controller behaviour: `before_action :require_authentication`. |
+| **Opt-out auth** | `allow_unauthenticated_access` | Private by default; public endpoints say so explicitly. |
+| **Rate limiting** | `rate_limit to: 10, within: 3.minutes` | Slows password guessing, built into Rails 8. |
+| **No account enumeration** | same 401 for both cases | Don't tell attackers which emails exist. |
+| **Serializer** | `app/serializers/` | Allow-list of fields, camelCase, one place per resource. |
+| **N+1 and how to avoid it** | `voted_answer_ids`, `summaries_for` | Load the data for the whole page at once, not once per item. |
+| **Postgres `DISTINCT ON`** | last message per chat | First row of each group, in the order you choose, in one query. |
+| **404 instead of 403** | `current_user.conversations.find` | Don't confirm that someone else's chat exists. |
+| **Counting queries in a test** | `count_queries` | Proves the chat list doesn't get slower with more chats. |
+
+### Try it
+
+With the API running (`bin/rails server`) and Vite (`npm run dev`):
+
+```bash
+J=/tmp/newcomer-cookies
+curl -s localhost:5173/api/v1/me                                    # 401: signed out
+curl -s -c $J -H 'Content-Type: application/json' \
+  -d '{"emailAddress":"allora@newcomer.test","password":"newcomer-demo"}' localhost:5173/api/v1/session
+cat $J                                                              # the cookie, marked #HttpOnly_
+curl -s -b $J localhost:5173/api/v1/conversations | python3 -m json.tool | head -40
+curl -s -b $J -X DELETE localhost:5173/api/v1/session -o /dev/null -w "%{http_code}\n"   # 204
+curl -s -b $J localhost:5173/api/v1/me                              # 401 again: the session row is gone
+```
+
+The browser keeps its own cookies, separate from curl's: signing in from the app's screen comes in Phase 4d. Meanwhile, watch `log/development.log` to see the queries each request runs.
+
+**Phase 4c-1 questions**
+
+1. Why can't JavaScript read the session cookie, and which attack does that stop?
+2. Why do a wrong password and an unknown email return exactly the same response?
+3. The chat list runs the same number of queries for 1 or 10 chats. What would the naive version (calling `membership.unread_count` per chat) cost for 50 chats?
+4. Why does someone else's chat answer 404 instead of 403?
+

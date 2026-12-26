@@ -24,3 +24,5 @@ Format: lightweight [MADR](https://adr.github.io/madr/). Copy `0000-template.md`
 | [0016](0016-rails-api-postgres.md) | Back end: Rails 8.1 in API mode with PostgreSQL | Accepted | 4a |
 | [0017](0017-monorepo.md) | One repository for web and API (monorepo) | Accepted | 4a |
 | [0018](0018-data-model.md) | Data model: store facts, derive results | Accepted | 4b |
+| [0019](0019-cookie-sessions.md) | Sign in with a signed, httpOnly session cookie | Accepted | 4c-1 |
+| [0020](0020-json-contract-serializers.md) | The JSON contract: plain Ruby serializers in camelCase | Accepted | 4c-1 |
