@@ -14,4 +14,11 @@ export default defineConfig({
     // "@/components/Logo" em vez de "../../components/Logo"
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
+  server: {
+    // Dev only: requests to /api/* go to Rails on :3000 (ADR 0017).
+    // To the browser it's one origin (localhost:5173), so no CORS setup is needed.
+    proxy: {
+      '/api': 'http://localhost:3000',
+    },
+  },
 })
