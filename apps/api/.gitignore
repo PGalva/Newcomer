@@ -1,0 +1,24 @@
+# Rails' default ignores (rails new --skip-git leaves them out, so they live here)
+/.bundle
+
+# Environment files
+/.env*
+
+# Logs and temp files
+/log/*
+/tmp/*
+!/log/.keep
+!/tmp/.keep
+/tmp/pids/*
+!/tmp/pids/
+!/tmp/pids/.keep
+
+# Uploaded files in development
+/storage/*
+!/storage/.keep
+/tmp/storage/*
+!/tmp/storage/
+!/tmp/storage/.keep
+
+# Secret key for credentials: never commit it
+/config/master.key

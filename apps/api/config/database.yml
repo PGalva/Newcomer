@@ -1,0 +1,28 @@
+# PostgreSQL for every environment (ADR 0016).
+#
+# Development and test talk to the container from compose.yaml at the repo
+# root (`docker compose up -d db`). The defaults below match that file, so
+# nothing needs configuring on a fresh clone. Override with env vars if your
+# Postgres runs elsewhere.
+default: &default
+  adapter: postgresql
+  encoding: unicode
+  host: <%= ENV.fetch("DB_HOST", "localhost") %>
+  port: <%= ENV.fetch("DB_PORT", 5432) %>
+  username: <%= ENV.fetch("DB_USER", "newcomer") %>
+  password: <%= ENV.fetch("DB_PASSWORD", "newcomer") %>
+  max_connections: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+
+development:
+  <<: *default
+  database: newcomer_development
+
+test:
+  <<: *default
+  database: newcomer_test
+
+# Production reads one connection string from the host (Render, Fly, Kamal…),
+# for example DATABASE_URL=postgres://user:pass@host:5432/newcomer_production
+production:
+  <<: *default
+  url: <%= ENV["DATABASE_URL"] %>

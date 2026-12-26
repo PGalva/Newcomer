@@ -21,3 +21,5 @@ Format: lightweight [MADR](https://adr.github.io/madr/). Copy `0000-template.md`
 | [0013](0013-community-context.md) | Community state (questions, answers, helpful) in its own context | Accepted | 3c-1 |
 | [0014](0014-chat-context.md) | Chat state in its own context, unread derived from read markers | Accepted | 3c-2 |
 | [0015](0015-profile-derived-state.md) | The Profile stores nothing: numbers and tabs are derived | Accepted | 3c-2 |
+| [0016](0016-rails-api-postgres.md) | Back end: Rails 8.1 in API mode with PostgreSQL | Accepted | 4a |
+| [0017](0017-monorepo.md) | One repository for web and API (monorepo) | Accepted | 4a |

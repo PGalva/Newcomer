@@ -2,6 +2,15 @@
 
 What changed in each phase, in plain language. Technical reasons live in [`docs/adr/`](docs/adr/README.md).
 
+## Phase 4a · Monorepo, Rails API, PostgreSQL, CI — 2026-12-26
+
+- **One repository, two apps:** the React app moved to `apps/web` (history kept), and a Rails 8.1 API lives in `apps/api` ([ADR 0017](docs/adr/0017-monorepo.md)).
+- **Rails API + PostgreSQL 17** ([ADR 0016](docs/adr/0016-rails-api-postgres.md)). The database runs with `docker compose up -d db`; no configuration needed on a fresh clone.
+- **`GET /api/v1/health`** answers whether the API and the database are up. In development the web app reaches it through Vite's proxy at `localhost:5173/api/v1/health`.
+- **CI on every PR:** type check and build for the web app; RuboCop, Brakeman, gem audit and tests for the API.
+- **Security:** Ruby pinned to 3.3.14+, because Brakeman flags older 3.3 releases for CVE-2026-132825.
+- Nothing changes in the app yet: screens still read localStorage until Phase 4d.
+
 ## Phase 3c-2 · Chat, Group chat, Profile — 2026-12-23
 
 - **Chat & groups:** group tiles, message-requests banner and conversations, ordered by the latest message with unread badges ([ADR 0014](docs/adr/0014-chat-context.md)).

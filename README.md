@@ -6,19 +6,37 @@ Designed in Figma, built by Pedro Barbosa (UX Engineer) as a design-to-code case
 
 ## Stack
 
-React 19 · Vite · TypeScript · Tailwind CSS v4 · shadcn/ui conventions (Radix primitives) · lucide-react · React Router · MapLibre GL JS · Storybook 11
+| App | Folder | Stack |
+|---|---|---|
+| Web | [`apps/web`](apps/web) | React 19 · Vite · TypeScript · Tailwind CSS v4 · shadcn/ui conventions (Radix) · lucide-react · React Router · MapLibre GL JS · Storybook 11 |
+| API | [`apps/api`](apps/api) | Ruby on Rails 8.1 (API mode) · PostgreSQL 17 · Minitest · RuboCop · Brakeman |
 
-Mobile-first at 390px, touch targets ≥ 44px, text contrast ≥ 4.5:1.
+Mobile-first at 390px, touch targets ≥ 44px, text contrast ≥ 4.5:1. One repository for both apps ([ADR 0017](docs/adr/0017-monorepo.md)).
 
 ## Run it
 
+You need Node 22+, Ruby 3.3.14+ and Docker.
+
 ```bash
+# 1. Database (once per session)
+docker compose up -d db
+
+# 2. API on http://localhost:3000
+cd apps/api
+bundle install
+bin/rails db:prepare     # creates the databases
+bin/rails server
+
+# 3. Web app on http://localhost:5173 (another terminal)
+cd apps/web
 npm install
-npm run dev              # app on http://localhost:5173
+npm run dev              # /api/* is proxied to Rails
 npm run storybook        # component catalog on http://localhost:6006
-npm run build            # type-check + production build
-npm run build-storybook  # static catalog in storybook-static/
 ```
+
+Check the two talk to each other: open http://localhost:5173/api/v1/health.
+
+Tests: `cd apps/api && bin/ci` (lint, security, tests) · `cd apps/web && npm run build` (type check + build). Both run on every PR in GitHub Actions.
 
 ## How the project is documented
 
@@ -26,7 +44,7 @@ npm run build-storybook  # static catalog in storybook-static/
 |---|---|
 | [`CHANGELOG.md`](CHANGELOG.md) | What changed in each phase, in plain language |
 | [`docs/adr/`](docs/adr/README.md) | Architecture Decision Records: why each technical choice was made |
-| [`docs/LEARNING.md`](docs/LEARNING.md) | Study guide: React concepts introduced in each phase, with questions |
+| [`docs/LEARNING.md`](docs/LEARNING.md) | Study guide: concepts introduced in each phase, with questions |
 | Pull requests | One branch + PR per phase, one commit per component |
 
 ## Roadmap
@@ -39,9 +57,12 @@ npm run build-storybook  # static catalog in storybook-static/
 - [x] Phase 3b · Survival Hub and Deals
 - [x] Phase 3c-1 · Home, Meetups map, Question thread
 - [x] Phase 3c-2 · Chat, Group chat, Profile
-- [ ] Phase 4 · State and mock data
-- [ ] Back end · Database
+- [x] Phase 4a · Monorepo, Rails API, PostgreSQL, CI
+- [ ] Phase 4b · Data model (migrations + seeds from the mocks)
+- [ ] Phase 4c · Authentication and JSON endpoints
+- [ ] Phase 4d · Web app reads from the API
+- [ ] Phase 4e · Realtime chat (Action Cable)
 
 ## Design source
 
-Figma file `Newcomer` (v2): `01 Foundations` → tokens, `02 Components` → `src/components/ui`, `03 Flows` → screens. Each component and story names its Figma node ID.
+Figma file `Newcomer` (v2): `01 Foundations` → tokens, `02 Components` → `apps/web/src/components/ui`, `03 Flows` → screens. Each component and story names its Figma node ID.

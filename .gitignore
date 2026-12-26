@@ -1,27 +1,16 @@
-# Logs
-logs
-*.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
-lerna-debug.log*
-
-node_modules
-dist
-dist-ssr
-*.local
-
-# Editor directories and files
+# Repo-wide
+node_modules/
+.DS_Store
+.idea
 .vscode/*
 !.vscode/extensions.json
-.idea
-.DS_Store
-*.suo
-*.ntvs*
-*.njsproj
-*.sln
 *.sw?
 
-*storybook.log
-storybook-static
+# Delivery files from the pairing sessions (bundles + PR drafts)
+_*.bundle
+_PR-*.md
+
+# Local environment
+.env
+.env.*
+!.env.example

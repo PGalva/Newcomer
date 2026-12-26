@@ -1,0 +1,13 @@
+Rails.application.routes.draw do
+  # Load balancers and uptime monitors: 200 if the app boots (HTML, no DB check)
+  get "up" => "rails/health#show", as: :rails_health_check
+
+  # Everything the React app calls lives under /api/v1 (ADR 0016).
+  # The version in the path lets a future v2 change responses without
+  # breaking an app that still expects v1.
+  namespace :api do
+    namespace :v1 do
+      get "health", to: "health#show"
+    end
+  end
+end
