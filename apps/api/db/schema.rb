@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_26_220004) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_26_220006) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -35,6 +35,32 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_220004) do
     t.index ["question_id"], name: "index_answers_on_question_id"
   end
 
+  create_table "checklist_completions", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "checklist_step_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["checklist_step_id"], name: "index_checklist_completions_on_checklist_step_id"
+    t.index ["user_id", "checklist_step_id"], name: "index_checklist_completions_on_user_id_and_checklist_step_id", unique: true
+    t.index ["user_id"], name: "index_checklist_completions_on_user_id"
+  end
+
+  create_table "checklist_steps", force: :cascade do |t|
+    t.string "slug", null: false
+    t.integer "position", null: false
+    t.string "title", null: false
+    t.string "meta"
+    t.string "category"
+    t.text "description"
+    t.string "source"
+    t.string "needs", default: [], null: false, array: true
+    t.string "link"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["position"], name: "index_checklist_steps_on_position"
+    t.index ["slug"], name: "index_checklist_steps_on_slug", unique: true
+  end
+
   create_table "cities", force: :cascade do |t|
     t.string "slug", null: false
     t.string "name", null: false
@@ -55,6 +81,26 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_220004) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["event_id"], name: "index_conversations_on_event_id"
+  end
+
+  create_table "deals", force: :cascade do |t|
+    t.bigint "city_id", null: false
+    t.bigint "shared_by_id"
+    t.string "slug", null: false
+    t.string "category", null: false
+    t.string "name", null: false
+    t.string "mark"
+    t.string "offer", null: false
+    t.text "detail"
+    t.string "place"
+    t.string "availability"
+    t.integer "confirmations_count", default: 0, null: false
+    t.date "checked_on"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["city_id"], name: "index_deals_on_city_id"
+    t.index ["shared_by_id"], name: "index_deals_on_shared_by_id"
+    t.index ["slug"], name: "index_deals_on_slug", unique: true
   end
 
   create_table "event_joins", force: :cascade do |t|
@@ -128,6 +174,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_220004) do
     t.index ["event_id"], name: "index_questions_on_event_id"
   end
 
+  create_table "saved_deals", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "deal_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["deal_id"], name: "index_saved_deals_on_deal_id"
+    t.index ["user_id", "deal_id"], name: "index_saved_deals_on_user_id_and_deal_id", unique: true
+    t.index ["user_id"], name: "index_saved_deals_on_user_id"
+  end
+
   create_table "users", force: :cascade do |t|
     t.string "handle", null: false
     t.string "name", null: false
@@ -149,7 +205,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_220004) do
   add_foreign_key "answer_votes", "users"
   add_foreign_key "answers", "questions"
   add_foreign_key "answers", "users", column: "author_id"
+  add_foreign_key "checklist_completions", "checklist_steps"
+  add_foreign_key "checklist_completions", "users"
   add_foreign_key "conversations", "events"
+  add_foreign_key "deals", "cities"
+  add_foreign_key "deals", "users", column: "shared_by_id"
   add_foreign_key "event_joins", "events"
   add_foreign_key "event_joins", "users"
   add_foreign_key "events", "cities"
@@ -162,5 +222,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_220004) do
   add_foreign_key "questions", "cities"
   add_foreign_key "questions", "events"
   add_foreign_key "questions", "users", column: "author_id"
+  add_foreign_key "saved_deals", "deals"
+  add_foreign_key "saved_deals", "users"
   add_foreign_key "users", "cities"
 end
