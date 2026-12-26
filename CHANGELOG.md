@@ -2,6 +2,15 @@
 
 What changed in each phase, in plain language. Technical reasons live in [`docs/adr/`](docs/adr/README.md).
 
+## Phase 4b · Data model — 2026-12-26
+
+- **14 tables** for everything the web app shows: cities, people, questions, answers and helpful votes, meetups and who joined them, conversations, memberships and messages, deals and saved deals, checklist steps and completions ([ADR 0018](docs/adr/0018-data-model.md)).
+- **Unread messages come from `last_read_at`**, the same idea as the web app's `readAt`: the database stores when you read a chat and counts what came after.
+- **One helpful vote per person**, guaranteed by the database, and undoable.
+- **Seeds reproduce every mock:** `bin/rails db:seed` creates the same people, chats (Arfat 2 unread, Seawall walk 5), meetups, deals and checklist as the screens. Meetup dates are always "next Saturday", so the demo never goes stale.
+- **24 model tests** cover the rules: unread counting, counters staying in sync, duplicates refused even when validations are skipped.
+- Nothing changes in the app yet: screens switch to the API in Phase 4d.
+
 ## Phase 4a · Monorepo, Rails API, PostgreSQL, CI — 2026-12-26
 
 - **One repository, two apps:** the React app moved to `apps/web` (history kept), and a Rails 8.1 API lives in `apps/api` ([ADR 0017](docs/adr/0017-monorepo.md)).

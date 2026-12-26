@@ -23,3 +23,4 @@ Format: lightweight [MADR](https://adr.github.io/madr/). Copy `0000-template.md`
 | [0015](0015-profile-derived-state.md) | The Profile stores nothing: numbers and tabs are derived | Accepted | 3c-2 |
 | [0016](0016-rails-api-postgres.md) | Back end: Rails 8.1 in API mode with PostgreSQL | Accepted | 4a |
 | [0017](0017-monorepo.md) | One repository for web and API (monorepo) | Accepted | 4a |
+| [0018](0018-data-model.md) | Data model: store facts, derive results | Accepted | 4b |
