@@ -253,3 +253,44 @@ Read in this order: `mocks/chat.ts` → `context/ChatContext.tsx` → `lib/time.
 3. The Profile shows 0 questions for a new user, while Figma shows 4. Why is that the better behaviour?
 4. Why does the open Profile tab live in the URL, but the Settings menu's open/closed state doesn't?
 
+## Phase 4a · Monorepo, Rails API, PostgreSQL, CI
+
+**Core idea:** the front end asks, the back end answers. The browser only ever talks to `localhost:5173`; Vite passes `/api/*` on to Rails, Rails asks Postgres, and JSON comes back ([ADR 0016](adr/0016-rails-api-postgres.md), [ADR 0017](adr/0017-monorepo.md)).
+
+```
+Browser ──GET /api/v1/health──▶ Vite :5173 ──proxy──▶ Rails :3000 ──SELECT 1──▶ Postgres :5432 (Docker)
+        ◀──────────── {"status":"ok","database":"ok"} ◀────────────────────────
+```
+
+Read in this order: `compose.yaml` → `apps/api/config/database.yml` → `config/routes.rb` → `app/controllers/api/v1/health_controller.rb` → its test → `apps/web/vite.config.ts` (proxy) → `apps/web/src/lib/api.ts` → `.github/workflows/ci.yml`.
+
+### New concepts in this phase
+
+| Concept | Where to see it | One-line explanation |
+|---|---|---|
+| **Monorepo** | `apps/web`, `apps/api` | Two apps, one history: a feature can change both in one PR. |
+| **`git mv`** | first commit of the phase | Moving files this way keeps their history (`git log --follow`). |
+| **Rails API mode** | `--api`, `ActionController::API` | No HTML views or cookies-by-default; controllers render JSON. |
+| **Versioned routes** | `namespace :api { namespace :v1 }` | `/api/v1/...` lets a future v2 change without breaking v1 clients. |
+| **Docker Compose** | `compose.yaml` | Postgres in a container: same version for everyone, nothing installed on the system. |
+| **Named volume** | `pgdata:` | The database files outlive the container (`down` keeps them, `down -v` deletes them). |
+| **Config from env vars** | `ENV.fetch("DB_HOST", "localhost")` | Defaults for development, overrides for CI and production. |
+| **Dev proxy vs CORS** | `server.proxy` in Vite | One origin for the browser, so no cross-origin rules are needed in development. |
+| **Health endpoint** | `HealthController#show` | A cheap request that proves the whole chain works; 503 when the database is down. |
+| **CI service containers** | `services: db:` in the workflow | GitHub starts Postgres next to the test job, like Compose does locally. |
+| **Security scanners** | Brakeman, bundler-audit | Static checks for vulnerable code and gems on every PR (they caught the Ruby CVE). |
+
+### Try it
+
+1. `docker compose up -d db`, then `docker compose ps`: the db shows `healthy`.
+2. Start Rails and open http://localhost:3000/api/v1/health. Then http://localhost:5173/api/v1/health with Vite running: same answer, through the proxy.
+3. `docker compose stop db`, reload the health URL: 503 and `"database":"unreachable"`. `docker compose start db` to bring it back.
+4. `cd apps/api && bin/ci`: watch each step (style, audit, Brakeman, tests).
+
+**Phase 4a questions**
+
+1. Why does the web app call `/api/v1/health` and not `http://localhost:3000/api/v1/health`?
+2. Postgres runs in Docker but Rails doesn't. What would we gain and lose by putting Rails in a container too?
+3. The health test fakes a database failure. Why is testing the failure path as important as the happy path?
+4. Why version the API (`/v1`) before there's even a second version?
+

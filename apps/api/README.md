@@ -1,24 +1,18 @@
-# README
+# Newcomer API
 
-This README would normally document whatever steps are necessary to get the
-application up and running.
+Rails 8.1 in API mode, backed by PostgreSQL 17. It serves JSON to the React app in [`../web`](../web).
 
-Things you may want to cover:
+```bash
+docker compose up -d db   # from the repo root
+bundle install
+bin/rails db:prepare
+bin/rails server          # http://localhost:3000
+bin/ci                    # RuboCop, bundler-audit, Brakeman, tests, seeds
+```
 
-* Ruby version
+| Endpoint | What it returns |
+|---|---|
+| `GET /up` | 200 if the app boots (Rails built-in, for load balancers) |
+| `GET /api/v1/health` | `{ status, database, rails }`; 503 if Postgres is unreachable |
 
-* System dependencies
-
-* Configuration
-
-* Database creation
-
-* Database initialization
-
-* How to run the test suite
-
-* Services (job queues, cache servers, search engines, etc.)
-
-* Deployment instructions
-
-* ...
+Decisions: [ADR 0016](../../docs/adr/0016-rails-api-postgres.md) (why Rails + Postgres), [ADR 0017](../../docs/adr/0017-monorepo.md) (why one repo).
