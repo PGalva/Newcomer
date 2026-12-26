@@ -215,3 +215,41 @@ Read in this order: `router.tsx` → `layouts/RequireCity.tsx` → `context/Comm
 2. `MeetupsMap` gets `events` and returns `onSelect(id)`. What would you change if we swapped MapLibre for Google Maps? What wouldn't change?
 3. Why does `toggleFilter` create `new Set(prev)` instead of calling `prev.add(f)`?
 4. The map bug only showed up when the map actually ran. Why did `tsc` and `vite build` both pass? What kind of check would have caught it?
+
+## Phase 3c-2 · Chat, Group chat, Profile
+
+**Core idea:** store the smallest set of facts and derive everything else while rendering. Chat stores messages and *when you last read* each chat; the unread badge is a calculation. The Profile stores nothing at all ([ADR 0014](adr/0014-chat-context.md), [ADR 0015](adr/0015-profile-derived-state.md)).
+
+Read in this order: `mocks/chat.ts` → `context/ChatContext.tsx` → `lib/time.ts` → `screens/chat/ChatListScreen.tsx` → `ChatThreadScreen.tsx` → `screens/profile/ProfileScreen.tsx`.
+
+### New React concepts in this phase
+
+| Concept | Where to see it | One-line explanation |
+|---|---|---|
+| **Derived state** | `unreadCount` in `ChatContext` | Count messages newer than `readAt` instead of storing a number that can go stale. |
+| **Timestamps, not labels** | `shortAgo(sentAt)` in `lib/time.ts` | Store when; turn it into "18m" while rendering, so it's always current. |
+| **Discriminated union for data** | `ChatMessage` (`text` \| `meetup`) | `kind` decides which fields exist; the screen switches on it. |
+| **`useCallback` for effect dependencies** | `markRead` → effect in `ChatThreadScreen` | A stable function keeps the "mark as read" effect from re-running on every render. |
+| **Effects that sync with the screen** | `endRef.scrollIntoView` | After a new message renders, scroll to it. Effects run after React updates the DOM. |
+| **`Fragment` with a key** | day pill + bubble in one `map` | Return two siblings per item without an extra `<div>`. |
+| **One screen, many variants** | `ThreadHeader` switches on `kind` | Group, DM and meetup chats share layout and logic. |
+| **State in the URL** | `useSearchParams` for `?tab=` | Links can open a specific tab, and a reload keeps it. |
+| **Reading many contexts** | `ProfileScreen` | Independent drawers, combined by the screen that needs them. |
+| **`history.state.idx`** | `goBack()` in `ProfileScreen` | React Router's position counter tells us if there's a page to go back to. |
+| **`inline-block` on spans** | `ArchPhoto` fix | A `<span>` ignores width/height unless it's a block or a flex item. |
+
+### Try it
+
+1. Open Chat: Arfat has 2 unread. Open his chat, go back: the badge is gone. Reload: still gone (`readAt` is saved).
+2. Send a message to Camilla: her row jumps to the top with "You: …".
+3. In BrasaNada, tap Join on the Brazilian picnic. Open the map, then the Profile: it's "Joined" on both, and Meetups went up by one.
+4. Ask a question on Home, then open Profile → Questions.
+5. DevTools → Application → Local Storage: find `nc.chat.readAt` and watch it change when you open a chat.
+
+**Phase 3c-2 questions**
+
+1. Why store `readAt` instead of `unread: 2`? What would have to change in each approach when a new message arrives?
+2. `markRead` is in the effect's dependency list. What would happen without `useCallback` in the provider?
+3. The Profile shows 0 questions for a new user, while Figma shows 4. Why is that the better behaviour?
+4. Why does the open Profile tab live in the URL, but the Settings menu's open/closed state doesn't?
+

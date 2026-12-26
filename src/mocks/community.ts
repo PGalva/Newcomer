@@ -20,6 +20,10 @@ export const people = {
   hoshu: { id: 'hoshu', name: 'Ho Shu Sha Yo', avatar: '/images/avatar-hoshu.png', residency: 'New resident · in BC 5 days', badge: { label: 'Nov 2026 arrivals', tone: 'pink' } },
   marcus: { id: 'marcus', name: 'Marcus T.', avatar: '/images/avatar-marcus.png', residency: 'Veteran · 9 yrs', badge: { label: 'Veteran · 9 yrs', tone: 'mint' } },
   rafael: { id: 'rafael', name: 'Rafael Moura', avatar: '/images/avatar-rafael.png', residency: 'In BC 1 month · Nov 2026 arrivals' },
+  // Group chat members (Figma 246:690). No exported photo yet: Avatar shows initials.
+  camilaSouza: { id: 'camilaSouza', name: 'Camila Souza', residency: 'In BC 2 yrs · BrasaNada' },
+  luana: { id: 'luana', name: 'Luana Ribeiro', residency: 'New resident · in BC 1 week' },
+  diego: { id: 'diego', name: 'Diego Ramírez', residency: 'In BC 3 yrs · Latam BC WestVan' },
 } satisfies Record<string, Person>
 
 export type Answer = { id: string; authorId: keyof typeof people | string; text: string; minutesAgo: number; helpful: number }

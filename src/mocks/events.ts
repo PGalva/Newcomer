@@ -85,4 +85,22 @@ export const events: MeetupEvent[] = [
     hostAvatar: '/images/avatar-rafael.png',
     coordinates: [-123.2614, 49.3375],
   },
+  {
+    // Shared inside the BrasaNada group chat (Figma 246:728)
+    id: 'picnic',
+    cityId: 'west-vancouver',
+    title: 'Brazilian picnic',
+    when: 'Sat 13:00',
+    place: 'Ambleside Park',
+    category: 'outdoor',
+    categoryLabel: 'Outdoor',
+    categoryTone: 'mint',
+    going: 18,
+    free: true,
+    thisWeekend: true,
+    photo: '/images/event-seawall.jpg',
+    // The host (Camila Souza) has no exported photo yet; the pin shows the flag
+    hostAvatar: '/images/flag-brazil.png',
+    coordinates: [-123.1468, 49.3248],
+  },
 ]
