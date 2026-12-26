@@ -1,0 +1,8 @@
+allora_in_dm:
+  user: allora
+  conversation: dm_arfat
+  last_read_at: <%= 30.minutes.ago.to_fs(:db) %>
+
+arfat_in_dm:
+  user: arfat
+  conversation: dm_arfat

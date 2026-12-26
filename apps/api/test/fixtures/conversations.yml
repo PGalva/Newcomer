@@ -1,0 +1,8 @@
+dm_arfat:
+  kind: dm
+  members_count: 2
+
+brasanada:
+  kind: group
+  title: BrasaNada
+  members_count: 1

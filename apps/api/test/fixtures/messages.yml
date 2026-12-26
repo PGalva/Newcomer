@@ -1,0 +1,28 @@
+# Allora read the DM 30 minutes ago: one message from Arfat is older, two are newer
+old_from_arfat:
+  conversation: dm_arfat
+  author: arfat
+  kind: text
+  body: Of course, happy to help.
+  created_at: <%= 40.minutes.ago.to_fs(:db) %>
+
+new_from_arfat:
+  conversation: dm_arfat
+  author: arfat
+  kind: text
+  body: Bring your passport.
+  created_at: <%= 20.minutes.ago.to_fs(:db) %>
+
+newer_from_arfat:
+  conversation: dm_arfat
+  author: arfat
+  kind: text
+  body: And the permit letter.
+  created_at: <%= 10.minutes.ago.to_fs(:db) %>
+
+new_from_allora:
+  conversation: dm_arfat
+  author: allora
+  kind: text
+  body: Thanks!
+  created_at: <%= 5.minutes.ago.to_fs(:db) %>

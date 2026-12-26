@@ -294,3 +294,54 @@ Read in this order: `compose.yaml` → `apps/api/config/database.yml` → `confi
 3. The health test fakes a database failure. Why is testing the failure path as important as the happy path?
 4. Why version the API (`/v1`) before there's even a second version?
 
+## Phase 4b · Data model
+
+**Core idea:** store the fact, derive the result. The same rule as derived state in React, now in the database ([ADR 0018](adr/0018-data-model.md)).
+
+| In the web app (localStorage) | In the database |
+|---|---|
+| `readAt[conversationId] = time` (ChatContext) | `memberships.last_read_at` |
+| `unreadCount(id)` computed while rendering | `membership.unread_count`, a `COUNT` query |
+| `joinedEvents: ['walk']` (SavedContext) | `event_joins` rows, unique per (user, event) |
+| `isHelpful(answerId)` | `answer_votes` rows, unique per (user, answer) |
+| `ChatMessage = text \| meetup` | `messages.kind` + fields required per kind |
+| `mocks/*.ts` | `db/seeds.rb` |
+
+Read in this order: `db/migrate/` (one file per group of tables) → `db/schema.rb` (the result) → `app/models/membership.rb` → `app/models/message.rb` → `app/models/answer_vote.rb` → `test/models/` → `db/seeds.rb`.
+
+### New concepts in this phase
+
+| Concept | Where to see it | One-line explanation |
+|---|---|---|
+| **Migration** | `db/migrate/*.rb` | A versioned, reversible change to the schema; `schema.rb` is the sum of all of them. |
+| **Foreign key + `references`** | `t.references :author, foreign_key: { to_table: :users }` | The database refuses a message whose author doesn't exist. |
+| **Join table (many-to-many)** | `event_joins`, `memberships` | One row per pair: a user joins many events; an event has many users. |
+| **Unique composite index** | `add_index ... [:user_id, :event_id], unique: true` | The database itself refuses duplicates, even past a buggy validation. |
+| **`has_many :through`** | `User#joined_events` | Walk the join table in one call: `user.joined_events`. |
+| **`counter_cache`** | `belongs_to :event, counter_cache: :going_count` | Rails keeps a count column in sync on create/destroy: fast reads, no `COUNT`. |
+| **String enums** | `enum :kind, { dm: "dm", ... }` | Readable values in SQL, predicates like `kind_dm?`, validated. |
+| **Conditional validations** | `validates :body, presence: true, if: :text?` | A TypeScript-style union in a table: some fields only for some kinds. |
+| **Postgres arrays** | `t.string :needs, array: true` | A short list in one column, no join table. |
+| **Index for a query** | `messages (conversation_id, created_at)` | Exactly the shape of the unread query, so it reads only the rows it needs. |
+| **Fixtures** | `test/fixtures/*.yml` | Known rows loaded before each test, with ERB for relative times. |
+| **Idempotent seeds** | `find_or_initialize_by` in `seeds.rb` | Run it twice, get the same database. |
+
+### Try it
+
+1. `bin/rails db:seed:replant`, then `bin/rails console`:
+   ```ruby
+   me = User.find_by(handle: "allora")
+   me.memberships.map { |m| [m.conversation.title || m.conversation.other_member_for(me).name, m.unread_count] }
+   m = me.memberships.joins(:conversation).find_by(conversations: { kind: "dm" }); m.mark_read!; m.unread_count
+   Event.find_by(title: "Brazilian picnic").going_count
+   ```
+2. In `psql` (`docker compose exec db psql -U newcomer newcomer_development`), try inserting a duplicate vote by hand and read the error.
+3. Run `bin/rails test test/models/membership_test.rb` and read the four unread scenarios.
+
+**Phase 4b questions**
+
+1. Why does the unread query need the index on `(conversation_id, created_at)` and not just on `conversation_id`?
+2. The model validates uniqueness *and* the database has a unique index. Why both?
+3. `going_count` starts at 18 for the picnic but only one real person joined. When would that number be wrong, and how would you fix it once real users exist?
+4. Checklist colours and icons stay in the web app. What would change if they lived in the database?
+

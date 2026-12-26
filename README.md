@@ -24,7 +24,7 @@ docker compose up -d db
 # 2. API on http://localhost:3000
 cd apps/api
 bundle install
-bin/rails db:prepare     # creates the databases
+bin/rails db:prepare     # creates the databases, runs migrations and seeds
 bin/rails server
 
 # 3. Web app on http://localhost:5173 (another terminal)
@@ -58,7 +58,7 @@ Tests: `cd apps/api && bin/ci` (lint, security, tests) · `cd apps/web && npm ru
 - [x] Phase 3c-1 · Home, Meetups map, Question thread
 - [x] Phase 3c-2 · Chat, Group chat, Profile
 - [x] Phase 4a · Monorepo, Rails API, PostgreSQL, CI
-- [ ] Phase 4b · Data model (migrations + seeds from the mocks)
+- [x] Phase 4b · Data model (migrations + seeds from the mocks)
 - [ ] Phase 4c · Authentication and JSON endpoints
 - [ ] Phase 4d · Web app reads from the API
 - [ ] Phase 4e · Realtime chat (Action Cable)

@@ -1,0 +1,10 @@
+walk:
+  city: west_vancouver
+  host: arfat
+  title: Seawall walk & coffee
+  starts_at: <%= 3.days.from_now.to_fs(:db) %>
+  place: Ambleside Park
+  category: outdoor
+  latitude: 49.3262
+  longitude: -123.1515
+  going_count: 0

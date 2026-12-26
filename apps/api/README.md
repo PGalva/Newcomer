@@ -10,6 +10,17 @@ bin/rails server          # http://localhost:3000
 bin/ci                    # RuboCop, bundler-audit, Brakeman, tests, seeds
 ```
 
+## Data model
+
+14 tables, diagram and reasons in [ADR 0018](../../docs/adr/0018-data-model.md). Explore them with:
+
+```bash
+bin/rails db:seed:replant   # wipe and reseed the demo data
+bin/rails console           # then e.g. User.find_by(handle: "allora").memberships.map(&:unread_count)
+```
+
+## Endpoints
+
 | Endpoint | What it returns |
 |---|---|
 | `GET /up` | 200 if the app boots (Rails built-in, for load balancers) |
