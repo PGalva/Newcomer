@@ -8,6 +8,11 @@ Rails.application.routes.draw do
   namespace :api do
     namespace :v1 do
       get "health", to: "health#show"
+
+      # Who you are (ADR 0019)
+      resource :session, only: %i[create destroy] # POST sign in, DELETE sign out
+      resources :users, only: :create              # sign up
+      get "me", to: "me#show"
     end
   end
 end
