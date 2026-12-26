@@ -37,6 +37,13 @@ module Api
         assert_equal wrong_password, unknown_email
       end
 
+      test "a form post (what a cross-site attack can send) is refused" do
+        post api_v1_session_path, params: { emailAddress: "allora@newcomer.test", password: "newcomer-demo" } # urlencoded
+
+        assert_response :unsupported_media_type
+        assert_not response.headers["Set-Cookie"].to_s.include?("session_id")
+      end
+
       test "signing out deletes the session on the server" do
         sign_in_as users(:allora)
 
