@@ -1,0 +1,17 @@
+market:
+  city: west_vancouver
+  shared_by: arfat
+  slug: market
+  category: groceries
+  name: "[Brazilian market]"
+  offer: 10% off
+  confirmations_count: 14
+  checked_on: 2026-11-01
+
+thrift:
+  city: west_vancouver
+  slug: thrift
+  category: home
+  name: "[Thrift store]"
+  offer: 50% Mondays
+  confirmations_count: 21

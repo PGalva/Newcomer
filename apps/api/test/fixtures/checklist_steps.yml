@@ -1,0 +1,11 @@
+phone:
+  slug: phone
+  position: 1
+  title: Canadian phone plan
+  needs: ["Passport", "Unlocked phone"]
+
+msp:
+  slug: msp
+  position: 2
+  title: MSP & BC Services Card
+  needs: ["Passport", "BC address"]
