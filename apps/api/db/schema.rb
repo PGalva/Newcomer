@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_26_220003) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_26_220004) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -46,6 +46,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_220003) do
     t.index ["slug"], name: "index_cities_on_slug", unique: true
   end
 
+  create_table "conversations", force: :cascade do |t|
+    t.string "kind", null: false
+    t.string "title"
+    t.string "photo_url"
+    t.bigint "event_id"
+    t.integer "members_count", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["event_id"], name: "index_conversations_on_event_id"
+  end
+
   create_table "event_joins", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.bigint "event_id", null: false
@@ -73,6 +84,31 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_220003) do
     t.index ["city_id", "starts_at"], name: "index_events_on_city_id_and_starts_at"
     t.index ["city_id"], name: "index_events_on_city_id"
     t.index ["host_id"], name: "index_events_on_host_id"
+  end
+
+  create_table "memberships", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "conversation_id", null: false
+    t.datetime "last_read_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["conversation_id"], name: "index_memberships_on_conversation_id"
+    t.index ["user_id", "conversation_id"], name: "index_memberships_on_user_id_and_conversation_id", unique: true
+    t.index ["user_id"], name: "index_memberships_on_user_id"
+  end
+
+  create_table "messages", force: :cascade do |t|
+    t.bigint "conversation_id", null: false
+    t.bigint "author_id", null: false
+    t.string "kind", default: "text", null: false
+    t.text "body"
+    t.bigint "event_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["author_id"], name: "index_messages_on_author_id"
+    t.index ["conversation_id", "created_at"], name: "index_messages_on_conversation_id_and_created_at"
+    t.index ["conversation_id"], name: "index_messages_on_conversation_id"
+    t.index ["event_id"], name: "index_messages_on_event_id"
   end
 
   create_table "questions", force: :cascade do |t|
@@ -113,10 +149,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_220003) do
   add_foreign_key "answer_votes", "users"
   add_foreign_key "answers", "questions"
   add_foreign_key "answers", "users", column: "author_id"
+  add_foreign_key "conversations", "events"
   add_foreign_key "event_joins", "events"
   add_foreign_key "event_joins", "users"
   add_foreign_key "events", "cities"
   add_foreign_key "events", "users", column: "host_id"
+  add_foreign_key "memberships", "conversations"
+  add_foreign_key "memberships", "users"
+  add_foreign_key "messages", "conversations"
+  add_foreign_key "messages", "events"
+  add_foreign_key "messages", "users", column: "author_id"
   add_foreign_key "questions", "cities"
   add_foreign_key "questions", "events"
   add_foreign_key "questions", "users", column: "author_id"
