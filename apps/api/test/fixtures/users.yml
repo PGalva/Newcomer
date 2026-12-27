@@ -1,10 +1,14 @@
 allora:
   handle: allora
   name: Allora Carvalho
+  email_address: allora@newcomer.test
+  password_digest: <%= BCrypt::Password.create("newcomer-demo", cost: BCrypt::Engine::MIN_COST) %>
   arrival: 1-3-months
   city: west_vancouver
 
 arfat:
   handle: arfat
   name: Arfat Shaikh
+  email_address: arfat@newcomer.test
+  password_digest: <%= BCrypt::Password.create("arfat-secret", cost: BCrypt::Engine::MIN_COST) %>
   city: west_vancouver

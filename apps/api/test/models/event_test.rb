@@ -6,7 +6,7 @@ class EventTest < ActiveSupport::TestCase
   test "joining and leaving keep going_count in sync (counter_cache)" do
     join = nil
     assert_difference -> { @event.reload.going_count }, +1 do
-      join = @event.event_joins.create!(user: users(:allora))
+      join = @event.event_joins.create!(user: users(:arfat))
     end
 
     assert_difference -> { @event.reload.going_count }, -1 do
@@ -15,8 +15,7 @@ class EventTest < ActiveSupport::TestCase
   end
 
   test "a person joins a meetup once" do
-    @event.event_joins.create!(user: users(:allora))
-
+    # Allora already joined in the fixtures (event_joins.yml)
     assert_not @event.event_joins.new(user: users(:allora)).valid?
   end
 

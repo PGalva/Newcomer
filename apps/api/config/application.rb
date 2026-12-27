@@ -40,5 +40,9 @@ module NewcomerApi
     # Middleware like session, flash, cookies can be added back manually.
     # Skip views, helpers and assets when generating a new resource.
     config.api_only = true
+
+    # API mode leaves cookies out. We sign in with a cookie (ADR 0019), so we
+    # add back only the cookie middleware: no server-side session store.
+    config.middleware.use ActionDispatch::Cookies
   end
 end

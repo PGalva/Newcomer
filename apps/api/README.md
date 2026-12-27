@@ -25,5 +25,19 @@ bin/rails console           # then e.g. User.find_by(handle: "allora").membershi
 |---|---|
 | `GET /up` | 200 if the app boots (Rails built-in, for load balancers) |
 | `GET /api/v1/health` | `{ status, database, rails }`; 503 if Postgres is unreachable |
+| `POST /api/v1/users` | Sign up `{ user: { name, emailAddress, password, city, arrival } }` and sign in |
+| `POST /api/v1/session` | Sign in `{ emailAddress, password }`: sets the session cookie |
+| `DELETE /api/v1/session` | Sign out: deletes the session row and the cookie |
+| `GET /api/v1/me` | The signed-in user (401 when signed out) |
+| `GET /api/v1/cities` | Cities for onboarding (public) |
+| `GET /api/v1/questions` | Feed, newest first, top answer each (`?category=housing`) |
+| `GET /api/v1/questions/:id` | Thread with every answer, most helpful first |
+| `GET /api/v1/events` | Upcoming meetups in your city (`?city=slug`) |
+| `GET /api/v1/conversations` | Your chats with `unreadCount` and `lastMessage` |
+| `GET /api/v1/conversations/:id` | One chat with its messages (404 if you're not a member) |
+| `GET /api/v1/deals` | Deals in your city with `savedByMe` (`?category=`) |
+| `GET /api/v1/checklist` | Survival Hub steps with `done` |
+
+Auth: [ADR 0019](../../docs/adr/0019-cookie-sessions.md). JSON shapes: [ADR 0020](../../docs/adr/0020-json-contract-serializers.md), `app/serializers/`. Demo login: `allora@newcomer.test` / `newcomer-demo`.
 
 Decisions: [ADR 0016](../../docs/adr/0016-rails-api-postgres.md) (why Rails + Postgres), [ADR 0017](../../docs/adr/0017-monorepo.md) (why one repo).
