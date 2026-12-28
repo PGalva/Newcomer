@@ -10,7 +10,14 @@
 # demo figures the screens show, because those crowds aren't real users here.
 # From then on Rails' counter_cache keeps them up to date (ADR 0018).
 
-abort "Refusing to load demo data with known passwords in production." if Rails.env.production?
+# Production (the public demo, Phase 5a): only on purpose, and never with the
+# password written below. Run once on the server with
+#   SEED_DEMO=1 DEMO_PASSWORD=<your choice> bin/rails db:seed
+if Rails.env.production?
+  abort "Set SEED_DEMO=1 to load the demo content in production." unless ENV["SEED_DEMO"] == "1"
+  abort "Set DEMO_PASSWORD (12+ characters) for the demo account." if ENV["DEMO_PASSWORD"].to_s.length < 12
+end
+demo_password = Rails.env.production? ? ENV.fetch("DEMO_PASSWORD") : "newcomer-demo"
 
 now = Time.current
 
@@ -40,7 +47,7 @@ ActiveRecord::Base.transaction do
   # ---- People (mocks/community.ts) -------------------------------------------
   # "allora" is the demo user (the web app's "me"). Sign in locally with
   #   allora@newcomer.test / newcomer-demo
-  # Development and test only: these credentials must never reach production.
+  # In production her password is DEMO_PASSWORD instead (see the top).
   # Everyone else gets a random password nobody knows.
   people = [
     { handle: "allora", name: "Allora Carvalho", avatar_url: "/images/allora-hero.jpg", residency: "New resident · in BC 3 weeks",
@@ -57,7 +64,7 @@ ActiveRecord::Base.transaction do
     { handle: "diego", name: "Diego Ramírez", residency: "In BC 3 yrs · Latam BC WestVan" }
   ].to_h do |attrs|
     user = User.find_or_initialize_by(handle: attrs[:handle])
-    password = attrs[:handle] == "allora" ? "newcomer-demo" : SecureRandom.base58(24)
+    password = attrs[:handle] == "allora" ? demo_password : SecureRandom.base58(24)
     user.update!(attrs.merge(city: west_van, email_address: "#{attrs[:handle]}@newcomer.test", password: password))
     [ attrs[:handle].tr("-", "_").to_sym, user ]
   end

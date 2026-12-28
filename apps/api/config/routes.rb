@@ -12,6 +12,7 @@ Rails.application.routes.draw do
       # Who you are (ADR 0019)
       resource :session, only: %i[create destroy] # POST sign in, DELETE sign out
       resources :users, only: :create              # sign up
+      resource :cable_token, only: :create         # ticket for the live-chat socket (ADR 0025)
       resource :me, only: %i[show update], controller: "me"
 
       resources :cities, only: :index

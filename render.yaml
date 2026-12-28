@@ -1,0 +1,35 @@
+# Render Blueprint for the API and its database (Phase 5a, ADR 0025).
+# Render → New → Blueprint → pick this repo: it creates both from this file.
+# The web app is deployed separately on Vercel (apps/web/vercel.json).
+services:
+  - type: web
+    name: newcomer-api
+    runtime: ruby
+    plan: free                 # sleeps after 15 min idle; first request wakes it (~1 min)
+    region: oregon             # closest Render region to Vancouver
+    rootDir: apps/api          # monorepo: only the Rails app
+    buildCommand: ./bin/render-build.sh
+    startCommand: bundle exec puma -C config/puma.rb
+    healthCheckPath: /up
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: newcomer-db
+          property: connectionString
+      - key: SECRET_KEY_BASE   # signs the session cookie and cable tickets
+        generateValue: true
+      - key: APP_ORIGIN        # the Vercel URL, e.g. https://newcomer.vercel.app (asked on creation)
+        sync: false
+      - key: SEED_DEMO         # load the demo content on deploy (bin/render-build.sh)
+        value: "1"
+      - key: DEMO_PASSWORD     # the demo account's password, 12+ characters (asked on creation)
+        sync: false
+      - key: RAILS_LOG_LEVEL
+        value: info
+
+databases:
+  - name: newcomer-db
+    plan: free                 # expires after 30 days, no backups: fine for a demo
+    region: oregon
+    databaseName: newcomer
+    user: newcomer
