@@ -19,6 +19,8 @@ export default defineConfig({
     // To the browser it's one origin (localhost:5173), so no CORS setup is needed.
     proxy: {
       '/api': 'http://localhost:3000',
+      // Live chat (ADR 0024): the WebSocket goes to Rails' Action Cable too
+      '/cable': { target: 'ws://localhost:3000', ws: true },
     },
   },
 })

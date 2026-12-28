@@ -10,12 +10,12 @@ import { meKey, type Me, type Person } from './session'
  *   ├─ ['conversations', 'list']        Chat list, Profile's groups
  *   └─ ['conversations', 'detail', 7]   one chat with its messages
  *
- * New messages from other people show up on the next refetch (when you come
- * back to the tab or open the chat). Live delivery is Phase 4e (Action Cable).
+ * New messages from other people arrive live over Action Cable and are
+ * written into these same cache entries (api/realtime.ts, ADR 0024).
  */
 export type ChatKind = 'dm' | 'group' | 'meetup'
 
-type MessageDto = { id: number; kind: 'text' | 'meetup'; author: Person; sentAt: string; text?: string; eventId?: string | null }
+export type MessageDto = { id: number; kind: 'text' | 'meetup'; author: Person; sentAt: string; text?: string; eventId?: string | null }
 
 export type ConversationDto = {
   id: number
