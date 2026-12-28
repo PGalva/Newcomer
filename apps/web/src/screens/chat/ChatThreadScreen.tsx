@@ -7,22 +7,25 @@ import { IconButton } from '@/components/ui/IconButton'
 import { MessageBubble } from '@/components/ui/MessageBubble'
 import { SharedMeetupCard } from '@/components/ui/SharedMeetupCard'
 import { Toast } from '@/components/ui/Toast'
-import { useChat } from '@/context/ChatContext'
+import { useConversation, useMarkRead, useSendMessage, type Conversation } from '@/api/chat'
 import { useEvent, useEvents, useToggleJoin } from '@/api/events'
-import { useCommunity } from '@/context/CommunityContext'
 import { clock, dayKey, dayLabel } from '@/lib/time'
-import type { Conversation } from '@/mocks/chat'
+import { InlineLoading } from '@/screens/StatusScreen'
 
 /*
  * 5b · One conversation: group chat (Figma 246:690), DM or meetup chat.
  * Same screen for all three; the header and the sender names change with
- * the conversation's kind. URL: /chat/:id
+ * the conversation's kind. URL: /chat/:id. Messages come from
+ * GET /conversations/:id; sending is optimistic (api/chat.ts).
  */
 export function ChatThreadScreen() {
   const { id = '' } = useParams()
   const navigate = useNavigate()
-  const { getConversation, messages, send, shareMeetup, markRead } = useChat()
-  const { person } = useCommunity()
+  const chatId = Number(id)
+  const chat = useConversation(chatId)
+  const sendMessage = useSendMessage(chatId)
+  // mutate is a stable function, so it's safe in the effect's dependencies
+  const { mutate: markRead } = useMarkRead(chatId)
   const events = useEvents() // the share list: meetups in my city
 
   const [draft, setDraft] = useState('')
@@ -31,20 +34,28 @@ export function ChatThreadScreen() {
   const closeToast = useCallback(() => setToast(null), [])
   const endRef = useRef<HTMLDivElement>(null)
 
-  const conversation = getConversation(id)
-  const list = messages(id)
+  const conversation = chat.data
+  const list = conversation?.messages ?? []
 
   // Opening a chat (or a new message arriving while it's open) marks it read.
-  // markRead is stable (useCallback in the provider), so this runs only when
-  // the chat or the number of messages changes.
+  // Runs when the chat opens and when the number of messages changes.
+  const loaded = Boolean(conversation)
   useEffect(() => {
-    if (conversation) markRead(id)
-  }, [id, list.length, conversation, markRead])
+    if (loaded) markRead()
+  }, [chatId, list.length, loaded, markRead])
 
   // Keep the newest message in view, like any messenger
   useEffect(() => {
     endRef.current?.scrollIntoView({ block: 'end' })
   }, [id, list.length])
+
+  if (chat.isPending) {
+    return (
+      <main className="flex flex-1 flex-col p-4">
+        <InlineLoading label="Loading the chat…" />
+      </main>
+    )
+  }
 
   if (!conversation) {
     return (
@@ -64,12 +75,12 @@ export function ChatThreadScreen() {
     e.preventDefault()
     const text = draft.trim()
     if (!text) return
-    send(id, text)
+    sendMessage.mutate({ text }, { onError: () => setToast("Couldn't send. Check your connection.") })
     setDraft('')
   }
 
   function share(eventId: string) {
-    shareMeetup(id, eventId)
+    sendMessage.mutate({ eventId }, { onError: () => setToast("Couldn't share the meetup. Try again.") })
     setSharing(false)
   }
 
@@ -83,7 +94,7 @@ export function ChatThreadScreen() {
         {list.map((m, i) => {
           // A day pill before the first message of each calendar day (derived while rendering)
           const newDay = i === 0 || dayKey(list[i - 1]!.sentAt) !== dayKey(m.sentAt)
-          const author = person(m.authorId)
+          const author = m.author
           return (
             <Fragment key={m.id}>
               {newDay && (
@@ -93,14 +104,14 @@ export function ChatThreadScreen() {
               )}
               {m.kind === 'text' ? (
                 <MessageBubble
-                  direction={m.authorId === 'me' ? 'out' : 'in'}
+                  direction={m.mine ? 'out' : 'in'}
                   text={m.text}
-                  time={clock(m.sentAt)}
-                  author={{ name: author.name, avatar: author.avatar }}
+                  time={m.pending ? 'Sending…' : clock(m.sentAt)}
+                  author={{ name: author.name, avatar: author.avatar ?? undefined }}
                   showName={!isDM}
                 />
               ) : (
-                <SharedMeetup eventId={m.eventId} sharedBy={m.authorId === 'me' ? 'you' : author.name.split(' ')[0]!} />
+                <SharedMeetup eventId={m.eventId} sharedBy={m.mine ? 'you' : author.name.split(' ')[0]!} />
               )}
             </Fragment>
           )
@@ -165,19 +176,18 @@ export function ChatThreadScreen() {
 
 /** Header changes with the kind of chat: arch photo for groups, avatar for DMs, event photo for meetups */
 function ThreadHeader({ conversation: c, onBack, onMembers }: { conversation: Conversation; onBack: () => void; onMembers: () => void }) {
-  const { person } = useCommunity()
-  const { data: event } = useEvent(c.eventId)
+  const { data: event } = useEvent(c.eventId ?? undefined)
 
   let subtitle = ''
-  if (c.kind === 'group') subtitle = `${c.members} members · ${c.online} online`
-  if (c.kind === 'dm' && c.personId) subtitle = person(c.personId).residency
+  if (c.kind === 'group') subtitle = `${c.members} members`
+  if (c.kind === 'dm') subtitle = c.tag ?? '' // the API puts the other person's residency in tag
   if (c.kind === 'meetup' && event) subtitle = `Meetup chat · ${event.when} · ${event.place}`
 
   return (
     <header className="sticky top-0 z-10 flex items-center gap-2.5 border-b border-divider bg-page px-4 pt-4 pb-3">
       <IconButton icon="back" aria-label="Back to chats" onClick={onBack} />
-      {c.kind === 'group' && <ArchPhoto size="s" src={c.photo} />}
-      {c.kind === 'dm' && <Avatar name={c.title} src={c.avatar} ring="orange" size={42} />}
+      {c.kind === 'group' && <ArchPhoto size="s" src={c.photo ?? undefined} />}
+      {c.kind === 'dm' && <Avatar name={c.title} src={c.avatar ?? undefined} ring="orange" size={42} />}
       {c.kind === 'meetup' && (
         <span className="size-11 shrink-0 overflow-hidden rounded-[12px] border-2 border-orange bg-peach">
           {event?.photo && <img src={event.photo} alt="" className="size-full object-cover" />}

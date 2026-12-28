@@ -3,25 +3,26 @@ import { Link, useNavigate, useSearchParams } from 'react-router'
 import { useMe, useSignOut } from '@/api/session'
 import { Icon, ICON_STROKE, type IconName } from '@/components/icons'
 import { ArchPhoto } from '@/components/ui/ArchPhoto'
-import type { ChipTone } from '@/components/ui/Chip'
+import { Chip, type ChipTone } from '@/components/ui/Chip'
 import { IconButton } from '@/components/ui/IconButton'
 import { TabsContent, UnderlineTabs } from '@/components/ui/UnderlineTabs'
-import { useChat } from '@/context/ChatContext'
+import { useConversations } from '@/api/chat'
 import { useDeals } from '@/api/deals'
 import { useEvents } from '@/api/events'
-import { useCommunity } from '@/context/CommunityContext'
+import { useQuestions } from '@/api/questions'
 import { useOnboarding } from '@/context/OnboardingContext'
 import { cn } from '@/lib/utils'
-import { residencyLabel } from '@/mocks/profile'
+import { interestTone, residencyLabel } from '@/lib/look'
 
 /*
  * 6 · Profile (Figma 247:686)
  *
- * Nothing here is stored by the profile itself (ADR 0015). It reads the
- * other drawers and derives what to show:
- *   Questions / Answers  -> CommunityContext (what you posted)
- *   Meetups, Saved       -> API: useEvents({ joined }) and useDeals (same cache as Meetups and Deals)
- *   Groups               -> ChatContext
+ * Nothing here is stored by the profile itself (ADR 0015). Everything comes
+ * from the API, mostly through caches other screens already filled:
+ *   Name, photo, bio, chips, counts -> useMe()
+ *   Questions tab                   -> useQuestions({ mine: 'asked' | 'answered' })
+ *   Meetups, Saved                  -> useEvents({ joined }) and useDeals (same cache as Meetups and Deals)
+ *   Groups                          -> useConversations() (same cache as Chat)
  * Post a question on Home and the number here changes, with no extra code.
  */
 const tabs = [
@@ -36,10 +37,11 @@ export function ProfileScreen() {
   // Photo, bio and country come from the signed-in account (GET /me), never
   // from the demo mock: a new account starts empty and honest.
   const { data: me } = useMe()
-  const { questions } = useCommunity()
+  const askedQuery = useQuestions({ mine: 'asked' })
+  const answeredQuery = useQuestions({ mine: 'answered' })
   const joinedEvents = useEvents({ joined: true })
   const deals = useDeals()
-  const { conversations } = useChat()
+  const conversations = useConversations()
   const [menuOpen, setMenuOpen] = useState(false)
   const signOut = useSignOut()
 
@@ -49,14 +51,14 @@ export function ProfileScreen() {
   const tab = tabs.some((t) => t.value === params.get('tab')) ? params.get('tab')! : 'saved'
 
   // ---- derived from the other contexts ----
-  const asked = questions.filter((q) => q.authorId === 'me')
-  const answered = questions.filter((q) => q.authorId !== 'me' && q.answers.some((a) => a.authorId === 'me'))
-  const answerCount = questions.reduce((sum, q) => sum + q.answers.filter((a) => a.authorId === 'me').length, 0)
+  const asked = askedQuery.data ?? []
+  // A question you asked AND answered shows once, under "You asked"
+  const answered = (answeredQuery.data ?? []).filter((q) => !asked.some((a) => a.id === q.id))
   const myEvents = joinedEvents.data ?? []
   const myDeals = (deals.data ?? []).filter((d) => d.savedByMe)
-  const groups = conversations.filter((c) => c.kind === 'group')
+  const groups = (conversations.data ?? []).filter((c) => c.kind === 'group')
 
-  const fullName = name?.trim() || 'Allora Carvalho'
+  const fullName = name?.trim() || 'Newcomer'
   const [first, ...rest] = fullName.split(' ')
 
   function goBack() {
@@ -71,14 +73,6 @@ export function ProfileScreen() {
     // DELETE /session ends the session on the server; the cache is cleared,
     // so the next person on this browser starts from nothing
     signOut.mutate(undefined, { onSettled: () => navigate('/login', { replace: true }) })
-  }
-
-  function resetDemo() {
-    // Clears every "nc." key (the drawers still on localStorage until 4d-3) and starts again
-    Object.keys(window.localStorage)
-      .filter((k) => k.startsWith('nc.'))
-      .forEach((k) => window.localStorage.removeItem(k))
-    window.location.assign('/')
   }
 
   const LockIcon = Icon.lock
@@ -114,14 +108,6 @@ export function ProfileScreen() {
               <button
                 role="menuitem"
                 type="button"
-                onClick={resetDemo}
-                className="min-h-11 cursor-pointer rounded-[12px] px-3 text-left text-label-s text-peach-ink hover:bg-subtle"
-              >
-                Reset demo data
-              </button>
-              <button
-                role="menuitem"
-                type="button"
                 onClick={handleSignOut}
                 disabled={signOut.isPending}
                 className="min-h-11 cursor-pointer rounded-[12px] px-3 text-left text-label-s text-ink hover:bg-subtle"
@@ -131,15 +117,17 @@ export function ProfileScreen() {
             </div>
           )}
         </div>
-        <ul aria-label="Your groups" className="absolute top-[272px] left-[192px] flex gap-1.5 rounded-t-full rounded-b-tile bg-surface p-1.5 shadow-[0_6px_18px_rgba(26,26,46,0.12)]">
-          {groups.map((g) => (
-            <li key={g.id}>
-              <Link to={`/chat/${g.id}`} aria-label={g.title} className="block">
-                <ArchPhoto size="m" src={g.photo} />
-              </Link>
-            </li>
-          ))}
-        </ul>
+        {groups.length > 0 && (
+          <ul aria-label="Your groups" className="absolute top-[272px] left-[192px] flex gap-1.5 rounded-t-full rounded-b-tile bg-surface p-1.5 shadow-[0_6px_18px_rgba(26,26,46,0.12)]">
+            {groups.map((g) => (
+              <li key={g.id}>
+                <Link to={`/chat/${g.id}`} aria-label={g.title} className="block">
+                  <ArchPhoto size="m" src={g.photo ?? undefined} />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
 
       <section className="flex flex-col gap-3 px-5">
@@ -160,13 +148,26 @@ export function ProfileScreen() {
         )}
 
         <dl className="flex rounded-nav bg-subtle py-3">
-          <Stat label="Questions" value={asked.length} />
-          <Stat label="Answers" value={answerCount} className="border-x border-divider" />
+          <Stat label="Questions" value={me?.questionsCount ?? 0} />
+          <Stat label="Answers" value={me?.answersCount ?? 0} className="border-x border-divider" />
           <Stat label="Meetups" value={myEvents.length} />
         </dl>
 
-        {/* Neighbourhoods and interests return in Phase 4d-3, once the API stores them.
-            Until then a new account shows nothing rather than the demo's chips. */}
+        {/* Saved with the account (PATCH /me). A new account has none, so the list is skipped */}
+        {me && me.neighbourhoods.length + me.interests.length > 0 && (
+          <ul aria-label="Neighbourhoods and interests" className="flex flex-wrap gap-2">
+            {me.neighbourhoods.map((n) => (
+              <li key={n}>
+                <Chip tone="outline">{n}</Chip>
+              </li>
+            ))}
+            {me.interests.map((label, i) => (
+              <li key={label}>
+                <Chip tone={interestTone(i)}>{label}</Chip>
+              </li>
+            ))}
+          </ul>
+        )}
 
         <UnderlineTabs
           items={tabs}
@@ -187,14 +188,14 @@ export function ProfileScreen() {
 
           <TabsContent value="groups" className="flex flex-col gap-2.5 pt-3">
             {groups.map((g) => (
-              <Row key={g.id} to={`/chat/${g.id}`} photo={g.photo} title={g.title} subtitle={`${g.members} members · ${g.online} online`} />
+              <Row key={g.id} to={`/chat/${g.id}`} photo={g.photo ?? undefined} title={g.title} subtitle={`${g.members} members`} />
             ))}
           </TabsContent>
 
           <TabsContent value="questions" className="flex flex-col gap-2.5 pt-3">
-            {asked.length + answered.length === 0 && <Empty>Questions you ask or answer on Home show up here.</Empty>}
+            {askedQuery.isSuccess && answeredQuery.isSuccess && asked.length + answered.length === 0 && <Empty>Questions you ask or answer on Home show up here.</Empty>}
             {asked.map((q) => (
-              <Row key={q.id} to={`/home/questions/${q.id}`} icon="chat" tone="lavender" title={q.text} subtitle={`You asked · ${q.answers.length} ${q.answers.length === 1 ? 'answer' : 'answers'}`} />
+              <Row key={q.id} to={`/home/questions/${q.id}`} icon="chat" tone="lavender" title={q.text} subtitle={`You asked · ${q.answersCount} ${q.answersCount === 1 ? 'answer' : 'answers'}`} />
             ))}
             {answered.map((q) => (
               <Row key={q.id} to={`/home/questions/${q.id}`} icon="chat" tone="mint" title={q.text} subtitle="You answered" />

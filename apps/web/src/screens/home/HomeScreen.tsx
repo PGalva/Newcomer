@@ -8,20 +8,23 @@ import { Logo } from '@/components/ui/Logo'
 import { QuestionCard, type QuestionCardBase, type QuestionCardProps } from '@/components/ui/QuestionCard'
 import { Toast } from '@/components/ui/Toast'
 import { useEvent, useToggleJoin } from '@/api/events'
-import { useCommunity } from '@/context/CommunityContext'
 import { useOnboarding } from '@/context/OnboardingContext'
-import { questionCategories, timeAgo, type Question, type QuestionCategory } from '@/mocks/community'
+import { useAskQuestion, useQuestions, type QuestionDto } from '@/api/questions'
+import { questionCategories, questionCategory, type QuestionCategory } from '@/lib/look'
+import { timeAgo } from '@/lib/time'
+import { InlineError, InlineLoading } from '@/screens/StatusScreen'
 import { FeedTabs } from './FeedTabs'
 
 /*
  * 3 · Home · Q&A feed (Figma 242:369)
  * Local UI state: filter, composer text, toast. Shared state: questions
- * (CommunityContext, until 4d-3) and meetups (API, useEvent).
+ * and meetups both come from the API (useQuestions, useEvent).
  */
 export function HomeScreen() {
   const navigate = useNavigate()
   const { name, city } = useOnboarding()
-  const { questions, person, askQuestion } = useCommunity()
+  const questions = useQuestions()
+  const askQuestion = useAskQuestion()
 
   const [category, setCategory] = useState<QuestionCategory | 'all'>('all')
   const [draft, setDraft] = useState('')
@@ -32,7 +35,9 @@ export function HomeScreen() {
   // button can focus it. Changing a ref does NOT re-render the screen.
   const composerRef = useRef<HTMLInputElement>(null)
 
-  const visible = category === 'all' ? questions : questions.filter((q) => q.category === category)
+  // Filtering stays in the browser: switching chips is instant, no request
+  const all = questions.data ?? []
+  const visible = category === 'all' ? all : all.filter((q) => q.category === category)
   const firstName = (name ?? 'there').split(' ')[0]
 
   function handleAsk(e: FormEvent) {
@@ -43,9 +48,16 @@ export function HomeScreen() {
       return
     }
     // New questions use the active filter as their category (Paperwork when "All")
-    const id = askQuestion(text, category === 'all' ? 'paperwork' : category)
-    setDraft('')
-    navigate(`/home/questions/${id}`)
+    askQuestion.mutate(
+      { text, category: category === 'all' ? 'paperwork' : category, area: city?.name },
+      {
+        onSuccess: (question) => {
+          setDraft('')
+          navigate(`/home/questions/${question.id}`)
+        },
+        onError: () => setToast("Couldn't post your question. Try again."),
+      },
+    )
   }
 
   function focusComposer() {
@@ -84,7 +96,7 @@ export function HomeScreen() {
             placeholder="Ask your neighbours anything…"
             className="min-w-0 flex-1 bg-transparent text-body-l text-ink outline-none placeholder:text-ink-muted"
           />
-          <button type="submit" aria-label="Post question" className="grid size-10 shrink-0 cursor-pointer place-items-center rounded-full bg-grad-action-round text-on-dark">
+          <button type="submit" aria-label="Post question" disabled={askQuestion.isPending} className="grid size-10 shrink-0 cursor-pointer place-items-center rounded-full bg-grad-action-round text-on-dark">
             <PlusIcon size={20} strokeWidth={ICON_STROKE} aria-hidden="true" />
           </button>
         </form>
@@ -101,10 +113,12 @@ export function HomeScreen() {
       </div>
 
       <section aria-label="Questions" className="flex flex-col gap-[18px]">
+        {questions.isPending && <InlineLoading label="Loading questions…" />}
+        {questions.isError && <InlineError what="questions" onRetry={() => questions.refetch()} />}
         {visible.map((q) => (
-          <FeedCard key={q.id} q={q} person={person} />
+          <FeedCard key={q.id} q={q} />
         ))}
-        {visible.length === 0 && (
+        {questions.isSuccess && visible.length === 0 && (
           <p className="rounded-card bg-surface p-5 text-center text-body text-ink-secondary">
             No questions here yet. <span className="accent">Be the first</span> to ask.
           </p>
@@ -133,19 +147,15 @@ export function HomeScreen() {
 }
 
 /* Maps one Question to the right QuestionCard variant */
-function FeedCard({ q, person }: { q: Question; person: ReturnType<typeof useCommunity>['person'] }) {
+function FeedCard({ q }: { q: QuestionDto }) {
   const navigate = useNavigate()
-  const author = person(q.authorId)
-  const category = questionCategories.find((c) => c.id === q.category)!
-  const tags = [
-    { label: category.label, tone: category.tone },
-    { label: q.area, tone: 'neutral' as const },
-  ]
+  const category = questionCategory(q.category)
+  const tags = [{ label: category.label, tone: category.tone }, ...(q.area ? [{ label: q.area, tone: 'neutral' as const }] : [])]
   const base = {
-    author: { name: author.name, avatar: author.avatar, residency: author.residency },
-    time: timeAgo(q.minutesAgo),
+    author: { name: q.author.name, avatar: q.author.avatar ?? undefined, residency: q.author.residency ?? '' },
+    time: timeAgo(q.createdAt),
     question: q.text,
-    answerCount: q.answers.length,
+    answerCount: q.answersCount,
     to: `/home/questions/${q.id}`,
   }
   // Router state: data passed to the next screen without putting it in the URL
@@ -157,9 +167,8 @@ function FeedCard({ q, person }: { q: Question; person: ReturnType<typeof useCom
   if (q.flaggedBy) {
     return <QuestionCard {...base} variant="scam" flaggedBy={q.flaggedBy} redFlagsHref={`/home/questions/${q.id}`} onAnswer={onAnswer} />
   }
-  // Top answer = the most helpful one (derived, not stored)
-  const top = [...q.answers].sort((a, b) => b.helpful - a.helpful)[0]
-  const topAuthor = top ? person(top.authorId) : null
+  // The API sends the most helpful answer already chosen (topAnswer)
+  const top = q.topAnswer
   return (
     <QuestionCard
       {...base}
@@ -167,8 +176,14 @@ function FeedCard({ q, person }: { q: Question; person: ReturnType<typeof useCom
       tags={tags}
       onAnswer={onAnswer}
       topAnswer={
-        top && topAuthor
-          ? { name: topAuthor.name, avatar: topAuthor.avatar, badge: topAuthor.badge?.label ?? topAuthor.residency, text: top.text, helpful: top.helpful }
+        top
+          ? {
+              name: top.author.name,
+              avatar: top.author.avatar ?? undefined,
+              badge: top.author.badge?.label ?? top.author.residency ?? '',
+              text: top.text,
+              helpful: top.helpful,
+            }
           : undefined
       }
     />

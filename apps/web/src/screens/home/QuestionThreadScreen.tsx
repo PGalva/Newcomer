@@ -2,18 +2,22 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { Icon, ICON_STROKE } from '@/components/icons'
 import { Avatar } from '@/components/ui/Avatar'
-import { Chip } from '@/components/ui/Chip'
+import { Chip, type ChipTone } from '@/components/ui/Chip'
 import { IconButton } from '@/components/ui/IconButton'
 import { Toast } from '@/components/ui/Toast'
-import { useCommunity } from '@/context/CommunityContext'
+import { useAddAnswer, useQuestion, useToggleHelpful } from '@/api/questions'
+import { useMe } from '@/api/session'
 import { cn } from '@/lib/utils'
-import { questionCategories, timeAgo } from '@/mocks/community'
+import { questionCategory } from '@/lib/look'
+import { timeAgo } from '@/lib/time'
+import { InlineError, InlineLoading } from '@/screens/StatusScreen'
 
 /*
  * 3b · Question thread (Figma 245:554, "In progress" in Figma)
  *
  * The URL carries the question id: /home/questions/:id. useParams() reads
  * it, so a thread can be opened from the feed, a link, or a reload.
+ * The thread comes from GET /questions/:id; the feed's copy shows first.
  */
 type Sort = 'helpful' | 'recent'
 
@@ -21,7 +25,11 @@ export function QuestionThreadScreen() {
   const { id = '' } = useParams()
   const location = useLocation()
   const navigate = useNavigate()
-  const { getQuestion, person, isHelpful, toggleHelpful, addAnswer } = useCommunity()
+  const questionId = Number(id)
+  const { data: me } = useMe()
+  const thread = useQuestion(questionId)
+  const addAnswer = useAddAnswer(questionId)
+  const toggleHelpful = useToggleHelpful()
 
   const [sort, setSort] = useState<Sort>('helpful')
   const [draft, setDraft] = useState('')
@@ -35,7 +43,14 @@ export function QuestionThreadScreen() {
     if ((location.state as { focusComposer?: boolean } | null)?.focusComposer) composerRef.current?.focus()
   }, [location.state])
 
-  const question = getQuestion(id)
+  const question = thread.data
+  if (thread.isPending) {
+    return (
+      <main className="flex flex-1 flex-col px-5 pt-4">
+        <InlineLoading label="Loading the question…" />
+      </main>
+    )
+  }
   if (!question) {
     return (
       <main className="flex flex-1 flex-col items-center justify-center gap-3 px-8 text-center">
@@ -47,19 +62,25 @@ export function QuestionThreadScreen() {
     )
   }
 
-  const author = person(question.authorId)
-  const category = questionCategories.find((c) => c.id === question.category)!
+  const author = question.author
+  const category = questionCategory(question.category)
+  // undefined while only the feed's copy is shown (placeholderData)
+  const all = question.answers ?? []
   // Sorting is derived; copy first because .sort() mutates the array
-  const answers = [...question.answers].sort((a, b) => (sort === 'helpful' ? b.helpful - a.helpful : a.minutesAgo - b.minutesAgo))
-  const topId = [...question.answers].sort((a, b) => b.helpful - a.helpful)[0]?.id
+  const answers = [...all].sort((a, b) => (sort === 'helpful' ? b.helpful - a.helpful : Date.parse(a.createdAt) - Date.parse(b.createdAt)))
+  const topId = [...all].sort((a, b) => b.helpful - a.helpful)[0]?.id
 
   function handleSend(e: FormEvent) {
     e.preventDefault()
     const text = draft.trim()
     if (!text) return
-    addAnswer(question!.id, text)
-    setDraft('')
-    setSort('recent') // show the new answer right away
+    addAnswer.mutate(text, {
+      onSuccess: () => {
+        setDraft('')
+        setSort('recent') // show the new answer where you expect it
+      },
+      onError: () => setToast("Couldn't send your answer. Try again."),
+    })
   }
 
   function reply(name: string) {
@@ -76,7 +97,8 @@ export function QuestionThreadScreen() {
         <div className="flex flex-col items-center">
           <p className="text-title text-ink">Question</p>
           <p className="text-caption text-ink-secondary">
-            {category.label} · {question.area}
+            {category.label}
+            {question.area && ` · ${question.area}`}
           </p>
         </div>
         <IconButton icon="more" aria-label="More options" aria-expanded={menuOpen} onClick={() => setMenuOpen((o) => !o)} />
@@ -111,21 +133,23 @@ export function QuestionThreadScreen() {
 
       <article className="flex flex-col gap-3 rounded-card bg-surface p-4">
         <div className="flex items-center gap-2.5">
-          <Avatar name={author.name} src={author.avatar} ring="gradient" size={42} />
+          <Avatar name={author.name} src={author.avatar ?? undefined} ring="gradient" size={42} />
           <div className="flex min-w-0 flex-1 flex-col">
             <p className="truncate text-label text-ink">{author.name}</p>
             <p className="truncate text-caption text-ink-secondary">{author.residency}</p>
           </div>
-          <p className="text-caption text-ink-muted">{timeAgo(question.minutesAgo)}</p>
+          <p className="text-caption text-ink-muted">{timeAgo(question.createdAt)}</p>
         </div>
         <h1 className="text-[17px] leading-6 font-semibold tracking-[-0.2px] text-ink">{question.text}</h1>
         <div className="flex gap-2">
           <Chip tone={category.tone} size="s">
             {category.label}
           </Chip>
-          <Chip tone="neutral" size="s">
-            {question.area}
-          </Chip>
+          {question.area && (
+            <Chip tone="neutral" size="s">
+              {question.area}
+            </Chip>
+          )}
         </div>
       </article>
 
@@ -145,12 +169,15 @@ export function QuestionThreadScreen() {
         )}
       </div>
 
-      {answers.length === 0 && <p className="rounded-card bg-surface p-5 text-body text-ink-secondary">No answers yet. Neighbours usually reply within the hour.</p>}
+      {thread.isError && <InlineError what="the answers" onRetry={() => thread.refetch()} />}
+      {thread.isPlaceholderData && <InlineLoading label="Loading answers…" />}
+      {!thread.isPlaceholderData && answers.length === 0 && <p className="rounded-card bg-surface p-5 text-body text-ink-secondary">No answers yet. Neighbours usually reply within the hour.</p>}
 
       {answers.map((a) => {
-        const p = person(a.authorId)
+        const p = a.author
         const isTop = a.id === topId && a.helpful > 0
-        const liked = isHelpful(a.id)
+        const liked = a.helpfulByMe
+        const own = a.author.id === me?.id // the API refuses a vote on your own answer
         return (
           <article key={a.id} className={cn('flex flex-col gap-2.5 rounded-card bg-surface p-4', isTop && 'border-[1.5px] border-mint-ink')}>
             {isTop && (
@@ -159,15 +186,15 @@ export function QuestionThreadScreen() {
               </Chip>
             )}
             <div className="flex items-center gap-2">
-              <Avatar name={p.name} src={p.avatar} ring="none" size={24} />
+              <Avatar name={p.name} src={p.avatar ?? undefined} ring="none" size={24} />
               <p className="text-label-s text-ink">{p.name}</p>
               {p.badge && (
-                <Chip tone={p.badge.tone} size="s">
+                <Chip tone={p.badge.tone as ChipTone} size="s">
                   {p.badge.label}
                 </Chip>
               )}
               <span className="flex-1" />
-              <p className="text-caption text-ink-muted">{timeAgo(a.minutesAgo)}</p>
+              <p className="text-caption text-ink-muted">{timeAgo(a.createdAt)}</p>
             </div>
             <p className="text-body text-neutral-ink">{a.text}</p>
             <div className="flex items-center gap-4">
@@ -175,8 +202,9 @@ export function QuestionThreadScreen() {
                 type="button"
                 aria-pressed={liked}
                 aria-label={`Helpful, ${a.helpful}`}
-                onClick={() => toggleHelpful(question.id, a.id)}
-                className="flex min-h-11 cursor-pointer items-center gap-1.5 text-[12px] leading-[17px] font-semibold text-ink-secondary"
+                disabled={own}
+                onClick={() => toggleHelpful.mutate({ answerId: a.id, helpful: !liked })}
+                className="flex min-h-11 cursor-pointer items-center gap-1.5 text-[12px] leading-[17px] font-semibold text-ink-secondary disabled:cursor-default"
               >
                 <HeartIcon size={16} strokeWidth={ICON_STROKE} aria-hidden="true" className={cn('text-pink-ink', liked && 'fill-pink-ink')} />
                 Helpful · {a.helpful}
@@ -208,7 +236,7 @@ export function QuestionThreadScreen() {
         onSubmit={handleSend}
         className="fixed inset-x-0 bottom-0 z-20 mx-auto flex w-full max-w-[390px] items-center gap-2.5 rounded-t-[24px] bg-surface px-4 pt-3 pb-7 shadow-[0_-6px_24px_rgba(26,26,46,0.08)]"
       >
-        <Avatar name={person('me').name} src={person('me').avatar} ring="gradient" size={42} />
+        <Avatar name={me?.name ?? 'You'} src={me?.avatar ?? undefined} ring="gradient" size={42} />
         <input
           ref={composerRef}
           value={draft}
@@ -220,7 +248,7 @@ export function QuestionThreadScreen() {
         <button
           type="submit"
           aria-label="Send answer"
-          disabled={!draft.trim()}
+          disabled={!draft.trim() || addAnswer.isPending}
           className="grid size-12 shrink-0 cursor-pointer place-items-center rounded-full bg-grad-action-round text-on-dark disabled:opacity-50"
         >
           <SendIcon size={20} strokeWidth={ICON_STROKE} aria-hidden="true" />
