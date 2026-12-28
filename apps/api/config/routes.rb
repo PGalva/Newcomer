@@ -25,7 +25,7 @@ Rails.application.routes.draw do
       end
 
       # Meetups
-      resources :events, only: :index do
+      resources :events, only: %i[index show] do
         resource :join, only: %i[create destroy] # POST "I'm in", DELETE leave
       end
 

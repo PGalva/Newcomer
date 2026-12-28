@@ -12,7 +12,7 @@ class ConversationSerializer < ApplicationSerializer
       tag: other ? other.residency : (record.kind_meetup? ? "Meetup chat" : nil),
       avatar: other&.avatar_url,
       photo: record.photo_url,
-      eventId: record.event_id,
+      eventId: record.event&.slug,
       members: record.members_count,
       unreadCount: context.fetch(:unread_counts, {}).fetch(record.id, 0),
       lastMessage: last && MessageSerializer.one(last)

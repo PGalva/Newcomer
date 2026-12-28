@@ -28,3 +28,26 @@ export function ErrorScreen({ onRetry }: { onRetry: () => void }) {
     </main>
   )
 }
+
+/*
+ * The same two states, sized for one section of a screen (the Hub's
+ * checklist, the deals list). The rest of the screen stays usable.
+ */
+export function InlineLoading({ label }: { label: string }) {
+  return (
+    <p role="status" aria-live="polite" className="rounded-card border border-line bg-surface p-4 text-body text-ink-secondary">
+      {label}
+    </p>
+  )
+}
+
+export function InlineError({ what, onRetry }: { what: string; onRetry: () => void }) {
+  return (
+    <div role="alert" className="flex items-center justify-between gap-3 rounded-card border border-line bg-surface p-4">
+      <p className="text-body text-ink">Couldn't load {what}.</p>
+      <button type="button" onClick={onRetry} className="min-h-11 shrink-0 cursor-pointer rounded-full bg-ink px-5 text-label-s text-on-dark">
+        Try again
+      </button>
+    </div>
+  )
+}

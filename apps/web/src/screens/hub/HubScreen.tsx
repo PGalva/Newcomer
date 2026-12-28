@@ -8,35 +8,43 @@ import { Logo } from '@/components/ui/Logo'
 import { ProgressCard } from '@/components/ui/ProgressCard'
 import { StepRow } from '@/components/ui/StepRow'
 import { Toast } from '@/components/ui/Toast'
-import { useChecklist } from '@/context/ChecklistContext'
+import { useChecklist, useToggleStep } from '@/api/checklist'
 import { useOnboarding } from '@/context/OnboardingContext'
-import type { StepId } from '@/mocks/checklist'
+import { InlineError, InlineLoading } from '@/screens/StatusScreen'
 import { NextStepCard } from './NextStepCard'
 
 /*
  * 2 · Survival Hub (Figma 239:56)
- * Reads two independent drawers: the city (onboarding) and the checklist.
- * Ticking a step only re-renders readers of the checklist (ADR 0011).
+ * The checklist comes from the API (GET /checklist) through TanStack Query.
+ * Ticking is optimistic: the row, the count and the next step change at once,
+ * and go back by themselves if the server refuses (ADR 0023).
  */
+type ToastState = { kind: 'undo'; id: string; title: string } | { kind: 'error' } | null
+
 export function HubScreen() {
   const { city } = useOnboarding()
-  const { steps, doneCount, total, nextStep, toggle } = useChecklist()
+  const checklist = useChecklist()
+  const toggleStep = useToggleStep()
   const Arrow = Icon['arrow-up-right']
 
-  // Which step was just unticked, so the toast can offer Undo. Local UI state:
-  // only this screen shows the toast.
-  const [undoId, setUndoId] = useState<StepId | null>(null)
-  const undoStep = steps.find((s) => s.id === undoId)
+  // What the toast says. Local UI state: only this screen shows it.
+  const [toast, setToast] = useState<ToastState>(null)
 
   // useCallback keeps the same function between renders, so the Toast's
   // timer effect doesn't restart on every re-render of the Hub.
-  const closeToast = useCallback(() => setUndoId(null), [])
+  const closeToast = useCallback(() => setToast(null), [])
 
-  function handleToggle(id: StepId, wasDone: boolean) {
-    toggle(id)
-    setUndoId(wasDone ? id : null) // ticking needs no undo; unticking does
+  function setDone(id: string, done: boolean) {
+    // Per-call onError: this screen tells the user, the hook already rolled back
+    toggleStep.mutate({ id, done }, { onError: () => setToast({ kind: 'error' }) })
   }
 
+  function handleToggle(id: string, title: string, wasDone: boolean) {
+    setDone(id, !wasDone)
+    setToast(wasDone ? { kind: 'undo', id, title } : null) // ticking needs no undo; unticking does
+  }
+
+  const data = checklist.data
   return (
     <main className="flex flex-1 flex-col gap-5 bg-grad-hub px-5 pt-4 pb-[110px]">
       <header className="flex min-h-11 items-center justify-between">
@@ -54,10 +62,15 @@ export function HubScreen() {
         </p>
       </section>
 
-      <ProgressCard done={doneCount} total={total} title={`${doneCount} of ${total} essentials done`} />
+      {checklist.isPending && <InlineLoading label="Loading your checklist…" />}
+      {checklist.isError && <InlineError what="your checklist" onRetry={() => checklist.refetch()} />}
 
-      {nextStep ? (
-        <NextStepCard step={nextStep} number={steps.findIndex((s) => s.id === nextStep.id) + 1} />
+      {data && (
+        <ProgressCard done={data.doneCount} total={data.total} title={`${data.doneCount} of ${data.total} essentials done`} />
+      )}
+
+      {!data ? null : data.nextStep ? (
+        <NextStepCard step={data.nextStep} />
       ) : (
         <p className="rounded-card border border-line bg-surface p-4 text-body text-ink">
           All essentials done. <span className="accent">Welcome home.</span>
@@ -73,15 +86,15 @@ export function HubScreen() {
           <p className="text-body-s text-ink-secondary">Tap a step to mark it done.</p>
         </div>
         <div className="flex flex-col gap-2">
-          {steps.map((step, i) => (
+          {data?.steps.map((step) => (
             <StepRow
               key={step.id}
-              number={String(i + 1).padStart(2, '0')}
+              number={String(step.number).padStart(2, '0')}
               title={step.title}
               meta={step.meta}
               tint={step.tint}
               state={step.state}
-              onToggle={() => handleToggle(step.id, step.state === 'done')}
+              onToggle={() => handleToggle(step.id, step.title, step.state === 'done')}
             />
           ))}
         </div>
@@ -126,10 +139,12 @@ export function HubScreen() {
       {/* Fixed just above the BottomNav, inside the 390px column */}
       <Toast
         className="fixed inset-x-0 bottom-[96px] z-30 mx-auto max-w-[390px] px-4"
-        message={undoStep ? `${undoStep.title} marked as not done` : null}
-        actionLabel="Undo"
+        message={
+          toast?.kind === 'undo' ? `${toast.title} marked as not done` : toast?.kind === 'error' ? "Couldn't save that. Check your connection." : null
+        }
+        actionLabel={toast?.kind === 'undo' ? 'Undo' : undefined}
         onAction={() => {
-          if (undoId) toggle(undoId)
+          if (toast?.kind === 'undo') setDone(toast.id, true)
           closeToast()
         }}
         onClose={closeToast}

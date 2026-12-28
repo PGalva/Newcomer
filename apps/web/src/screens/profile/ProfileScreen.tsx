@@ -7,12 +7,11 @@ import type { ChipTone } from '@/components/ui/Chip'
 import { IconButton } from '@/components/ui/IconButton'
 import { TabsContent, UnderlineTabs } from '@/components/ui/UnderlineTabs'
 import { useChat } from '@/context/ChatContext'
+import { useDeals } from '@/api/deals'
+import { useEvents } from '@/api/events'
 import { useCommunity } from '@/context/CommunityContext'
 import { useOnboarding } from '@/context/OnboardingContext'
-import { useSaved } from '@/context/SavedContext'
 import { cn } from '@/lib/utils'
-import { deals } from '@/mocks/deals'
-import { events } from '@/mocks/events'
 import { residencyLabel } from '@/mocks/profile'
 
 /*
@@ -21,7 +20,7 @@ import { residencyLabel } from '@/mocks/profile'
  * Nothing here is stored by the profile itself (ADR 0015). It reads the
  * other drawers and derives what to show:
  *   Questions / Answers  -> CommunityContext (what you posted)
- *   Meetups, Saved       -> SavedContext (what you joined or saved)
+ *   Meetups, Saved       -> API: useEvents({ joined }) and useDeals (same cache as Meetups and Deals)
  *   Groups               -> ChatContext
  * Post a question on Home and the number here changes, with no extra code.
  */
@@ -38,7 +37,8 @@ export function ProfileScreen() {
   // from the demo mock: a new account starts empty and honest.
   const { data: me } = useMe()
   const { questions } = useCommunity()
-  const { joinedEvents, savedDeals } = useSaved()
+  const joinedEvents = useEvents({ joined: true })
+  const deals = useDeals()
   const { conversations } = useChat()
   const [menuOpen, setMenuOpen] = useState(false)
   const signOut = useSignOut()
@@ -52,8 +52,8 @@ export function ProfileScreen() {
   const asked = questions.filter((q) => q.authorId === 'me')
   const answered = questions.filter((q) => q.authorId !== 'me' && q.answers.some((a) => a.authorId === 'me'))
   const answerCount = questions.reduce((sum, q) => sum + q.answers.filter((a) => a.authorId === 'me').length, 0)
-  const myEvents = events.filter((e) => joinedEvents.includes(e.id))
-  const myDeals = deals.filter((d) => savedDeals.includes(d.id))
+  const myEvents = joinedEvents.data ?? []
+  const myDeals = (deals.data ?? []).filter((d) => d.savedByMe)
   const groups = conversations.filter((c) => c.kind === 'group')
 
   const fullName = name?.trim() || 'Allora Carvalho'
@@ -176,7 +176,7 @@ export function ProfileScreen() {
           listClassName="justify-center gap-7"
         >
           <TabsContent value="saved" className="flex flex-col gap-2.5 pt-3">
-            {myEvents.length + myDeals.length === 0 && <Empty>Join a meetup or save a deal and it shows up here.</Empty>}
+            {joinedEvents.isSuccess && deals.isSuccess && myEvents.length + myDeals.length === 0 && <Empty>Join a meetup or save a deal and it shows up here.</Empty>}
             {myEvents.map((e) => (
               <Row key={e.id} to="/home/meetups" icon="calendar" tone={e.categoryTone} title={e.title} subtitle={`${e.when} · ${e.place}`} />
             ))}

@@ -32,7 +32,8 @@ bin/rails console           # then e.g. User.find_by(handle: "allora").membershi
 | `GET /api/v1/cities` | Cities for onboarding (public) |
 | `GET /api/v1/questions` | Feed, newest first, top answer each (`?category=housing`) |
 | `GET /api/v1/questions/:id` | Thread with every answer, most helpful first |
-| `GET /api/v1/events` | Upcoming meetups in your city (`?city=slug`) |
+| `GET /api/v1/events` | Upcoming meetups in your city (`?city=slug`), or the ones you joined (`?joined=true`) |
+| `GET /api/v1/events/:slug` | One meetup (`walk`) |
 | `GET /api/v1/conversations` | Your chats with `unreadCount` and `lastMessage` |
 | `GET /api/v1/conversations/:id` | One chat with its messages (404 if you're not a member) |
 | `GET /api/v1/deals` | Deals in your city with `savedByMe` (`?category=`) |
@@ -43,7 +44,7 @@ bin/rails console           # then e.g. User.find_by(handle: "allora").membershi
 | `POST /api/v1/questions/:id/answers` | Answer `{ answer: { text } }` |
 | `DELETE /api/v1/answers/:id` | Delete your own answer |
 | `POST` / `DELETE /api/v1/answers/:id/vote` | Mark helpful / undo (not on your own answer) |
-| `POST` / `DELETE /api/v1/events/:id/join` | "I'm in" / leave |
+| `POST` / `DELETE /api/v1/events/:slug/join` | "I'm in" / leave |
 | `POST` / `DELETE /api/v1/deals/:slug/save` | Save / unsave a deal |
 | `POST` / `DELETE /api/v1/checklist/:slug/completion` | Tick / untick a step |
 | `POST /api/v1/conversations/:id/messages` | `{ message: { text } }` or `{ message: { eventId } }` (members only) |

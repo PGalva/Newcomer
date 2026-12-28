@@ -1,4 +1,5 @@
 walk:
+  slug: walk
   city: west_vancouver
   host: arfat
   title: Seawall walk & coffee

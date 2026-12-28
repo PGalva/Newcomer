@@ -2,7 +2,7 @@
 class EventSerializer < ApplicationSerializer
   def as_json
     {
-      id: record.id,
+      id: record.slug,
       cityId: record.city.slug,
       title: record.title,
       startsAt: iso(record.starts_at),

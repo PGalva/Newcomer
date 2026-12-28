@@ -7,8 +7,12 @@ class Event < ApplicationRecord
   has_many :attendees, through: :event_joins, source: :user
 
   validates :title, :starts_at, :place, :latitude, :longitude, presence: true
+  validates :slug, presence: true, uniqueness: true, format: { with: /\A[a-z0-9-]+\z/ }
 
   scope :upcoming, -> { where(starts_at: Time.current..).order(:starts_at) }
+
+  # URLs and JSON use the slug ("walk"), so path helpers build /events/walk/join
+  def to_param = slug
 
   # "This weekend" chip on the map: derived from starts_at, never stored
   def this_weekend?(now = Time.current)

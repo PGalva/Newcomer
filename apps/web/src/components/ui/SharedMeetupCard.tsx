@@ -6,7 +6,7 @@ import { EventRow } from './EventRow'
  * Shared meetup · Figma 246:728
  * A meetup posted inside a chat: orange border, "Meetup shared by …" label,
  * and the same EventRow as the map, so Join here and Join on the map are
- * one action (the screen passes SavedContext's joined state).
+ * one action (the screen passes the joined state from the API).
  */
 type SharedMeetupCardProps = {
   /** "Camila" or "You" */

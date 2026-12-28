@@ -2,6 +2,17 @@
 
 What changed in each phase, in plain language. Technical reasons live in [`docs/adr/`](docs/adr/README.md).
 
+## Phase 4d-2 · Hub, Deals and Meetups from the API — 2026-12-28
+
+- **Your checklist is yours:** the Survival Hub reads your steps from the API; ticking, unticking and Undo save to your account and survive a reload or another device.
+- **Deals and meetups are real:** the deals list and the heart, the meetups map and "I'm in" all read and write the API.
+- **Instant taps** ([ADR 0023](docs/adr/0023-optimistic-updates.md)): the screen changes before the server answers and goes back by itself if the server refuses; the Hub says "Couldn't save that".
+- **One meetup, every screen:** joining on the map also shows on Home, in Chat and in the Profile's Saved tab.
+- **Meetup times in Vancouver time**, wherever you open the app from.
+- **Loading and error states** for the checklist, deals and meetups, each with "Try again".
+- **API:** meetups have readable ids (`/events/walk`), and `GET /events/:slug` and `GET /events?joined=true` are new. Run `bin/rails db:migrate` and `bin/rails db:seed` after pulling.
+- Home's questions, Chat and the Profile header still use demo data until Phase 4d-3.
+
 ## Phase 4d-1 · Sign in from the app — 2026-12-28
 
 - **Real accounts in the app:** Login signs in against the API, "Create an account" signs up, Profile → Settings → Sign out ends the session on the server. The session survives a reload; signed-out visitors are sent to Login and come back where they were going.
@@ -9,7 +20,7 @@ What changed in each phase, in plain language. Technical reasons live in [`docs/
 - **Loading and error states:** a loading screen while the app checks who you are, a "Try again" screen when the server can't be reached, and API errors shown under each field.
 - **TanStack Query** holds everything that comes from the server ([ADR 0022](docs/adr/0022-server-state-tanstack-query.md)); its devtools panel (development only) shows the cache live.
 - **Changes vs Figma:** Login asks for email and password; the Mobile field and the "or" divider are gone.
-- Hub, Deals, Meetups, Home, Chat and Profile still show the demo data until Phases 4d-2 and 4d-3.
+- Hub, Deals, Meetups, Home, Chat and Profile still showed the demo data until Phases 4d-2 and 4d-3.
 
 ## Phase 4c-2 · Write endpoints and authorization — 2026-12-27
 

@@ -10,7 +10,7 @@ class QuestionSerializer < ApplicationSerializer
       category: record.category,
       area: record.area,
       flaggedBy: record.flagged? ? record.flagged_count : nil,
-      eventId: record.event_id,
+      eventId: record.event&.slug,
       answersCount: record.answers_count
     }
     if context[:with_answers]

@@ -29,7 +29,7 @@ class Conversation < ApplicationRecord
     last = Message.where(conversation_id: ids)
                   .select("DISTINCT ON (messages.conversation_id) messages.*")
                   .order("messages.conversation_id, messages.created_at DESC")
-                  .includes(:author)
+                  .includes(:author, :event)
                   .index_by(&:conversation_id)
 
     { unread_counts: unread, last_messages: last }

@@ -8,11 +8,10 @@ import { MessageBubble } from '@/components/ui/MessageBubble'
 import { SharedMeetupCard } from '@/components/ui/SharedMeetupCard'
 import { Toast } from '@/components/ui/Toast'
 import { useChat } from '@/context/ChatContext'
+import { useEvent, useEvents, useToggleJoin } from '@/api/events'
 import { useCommunity } from '@/context/CommunityContext'
-import { useSaved } from '@/context/SavedContext'
 import { clock, dayKey, dayLabel } from '@/lib/time'
 import type { Conversation } from '@/mocks/chat'
-import { events } from '@/mocks/events'
 
 /*
  * 5b · One conversation: group chat (Figma 246:690), DM or meetup chat.
@@ -24,7 +23,7 @@ export function ChatThreadScreen() {
   const navigate = useNavigate()
   const { getConversation, messages, send, shareMeetup, markRead } = useChat()
   const { person } = useCommunity()
-  const { isEventJoined, toggleEvent } = useSaved()
+  const events = useEvents() // the share list: meetups in my city
 
   const [draft, setDraft] = useState('')
   const [sharing, setSharing] = useState(false)
@@ -101,12 +100,7 @@ export function ChatThreadScreen() {
                   showName={!isDM}
                 />
               ) : (
-                <SharedMeetup
-                  eventId={m.eventId}
-                  sharedBy={m.authorId === 'me' ? 'you' : author.name.split(' ')[0]!}
-                  joined={isEventJoined(m.eventId)}
-                  onToggleJoin={() => toggleEvent(m.eventId)}
-                />
+                <SharedMeetup eventId={m.eventId} sharedBy={m.authorId === 'me' ? 'you' : author.name.split(' ')[0]!} />
               )}
             </Fragment>
           )
@@ -119,7 +113,7 @@ export function ChatThreadScreen() {
           <div id="share-meetup" className="flex flex-col gap-1 border-b border-divider px-4 pt-4 pb-2">
             <p className="text-tag text-ink-secondary">Share a meetup in this chat</p>
             <ul>
-              {events.map((ev) => (
+              {events.data?.map((ev) => (
                 <li key={ev.id}>
                   <button
                     type="button"
@@ -172,7 +166,7 @@ export function ChatThreadScreen() {
 /** Header changes with the kind of chat: arch photo for groups, avatar for DMs, event photo for meetups */
 function ThreadHeader({ conversation: c, onBack, onMembers }: { conversation: Conversation; onBack: () => void; onMembers: () => void }) {
   const { person } = useCommunity()
-  const event = c.eventId ? events.find((e) => e.id === c.eventId) : undefined
+  const { data: event } = useEvent(c.eventId)
 
   let subtitle = ''
   if (c.kind === 'group') subtitle = `${c.members} members · ${c.online} online`
@@ -207,9 +201,10 @@ function ThreadHeader({ conversation: c, onBack, onMembers }: { conversation: Co
   )
 }
 
-/** A meetup message: looks the event up and reuses SharedMeetupCard */
-function SharedMeetup({ eventId, sharedBy, joined, onToggleJoin }: { eventId: string; sharedBy: string; joined: boolean; onToggleJoin: () => void }) {
-  const ev = events.find((e) => e.id === eventId)
+/** A meetup message: asks the cache for the event and reuses SharedMeetupCard */
+function SharedMeetup({ eventId, sharedBy }: { eventId: string; sharedBy: string }) {
+  const { data: ev } = useEvent(eventId)
+  const toggleJoin = useToggleJoin()
   if (!ev) return null
   return (
     <SharedMeetupCard
@@ -220,8 +215,8 @@ function SharedMeetup({ eventId, sharedBy, joined, onToggleJoin }: { eventId: st
       categoryTone={ev.categoryTone}
       going={ev.going}
       photo={ev.photo}
-      joined={joined}
-      onToggleJoin={onToggleJoin}
+      joined={ev.joined}
+      onToggleJoin={() => toggleJoin.mutate({ id: ev.id, join: !ev.joined })}
     />
   )
 }

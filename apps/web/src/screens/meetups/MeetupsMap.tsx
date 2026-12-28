@@ -6,7 +6,7 @@ import { useRef, useState } from 'react'
 import { Map, Marker, type MapRef } from 'react-map-gl/maplibre'
 import { MAP_COLORS, MAP_STYLE_URL } from '@/config/map'
 import { cn } from '@/lib/utils'
-import type { MeetupEvent } from '@/mocks/events'
+import type { MeetupEvent } from '@/api/events'
 
 /*
  * MapLibre draws tiles in a Web Worker (a separate JS file running in parallel).
@@ -93,14 +93,27 @@ export function MeetupsMap({ center, events, selectedId, onSelect }: MeetupsMapP
                 aria-pressed={selected}
                 className="flex cursor-pointer flex-col items-center"
               >
-                <img
-                  src={ev.hostAvatar}
-                  alt=""
-                  className={cn(
-                    'rounded-[12px] border-[3px] border-orange object-cover transition-all',
-                    selected ? 'size-[46px] rounded-[14px] shadow-[0_4px_10px_rgba(255,138,61,0.45)]' : 'size-10',
-                  )}
-                />
+                {ev.hostAvatar ? (
+                  <img
+                    src={ev.hostAvatar}
+                    alt=""
+                    className={cn(
+                      'rounded-[12px] border-[3px] border-orange object-cover transition-all',
+                      selected ? 'size-[46px] rounded-[14px] shadow-[0_4px_10px_rgba(255,138,61,0.45)]' : 'size-10',
+                    )}
+                  />
+                ) : (
+                  // No host photo: the first letter of the meetup, on the same orange frame
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      'grid place-items-center rounded-[12px] border-[3px] border-orange bg-peach text-label-s text-peach-ink transition-all',
+                      selected ? 'size-[46px] rounded-[14px] shadow-[0_4px_10px_rgba(255,138,61,0.45)]' : 'size-10',
+                    )}
+                  >
+                    {ev.title[0]}
+                  </span>
+                )}
                 <svg viewBox="0 0 12 8" className="h-2 w-3 fill-orange" aria-hidden="true">
                   <path d="M0 0h12L6 8z" />
                 </svg>

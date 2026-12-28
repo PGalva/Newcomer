@@ -2,7 +2,7 @@ module Api
   module V1
     # POST /api/v1/conversations/:conversation_id/messages
     #   { message: { text: "…" } }        a text message
-    #   { message: { eventId: 5 } }       share a meetup in the chat
+    #   { message: { eventId: "walk" } }   share a meetup in the chat
     class MessagesController < ApplicationController
       def create
         # Through current_user: a chat you're not in is a 404 (ADR 0021)
@@ -10,7 +10,7 @@ module Api
         attrs = params.require(:message).permit(:text, :event_id)
         message =
           if attrs[:event_id].present?
-            conversation.messages.create!(author: current_user, kind: "meetup", event: Event.find(attrs[:event_id]))
+            conversation.messages.create!(author: current_user, kind: "meetup", event: Event.find_by!(slug: attrs[:event_id]))
           else
             conversation.messages.create!(author: current_user, kind: "text", body: attrs[:text])
           end
