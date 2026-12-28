@@ -7,32 +7,31 @@ import { queryClient } from '@/api/queryClient'
 import { ChatProvider } from '@/context/ChatContext'
 import { ChecklistProvider } from '@/context/ChecklistContext'
 import { CommunityProvider } from '@/context/CommunityContext'
-import { OnboardingProvider } from '@/context/OnboardingContext'
 import { SavedProvider } from '@/context/SavedContext'
 import { router } from '@/router'
 import './index.css'
 
 /*
  * QueryClientProvider holds the cache for everything that comes from the API
- * (ADR 0022). It sits outermost, so any provider or screen can use it.
- * The other providers are the local "drawers" (ADR 0010, 0011): each moves
- * to the API in Phases 4d-1 to 4d-3.
+ * (ADR 0022). It sits outermost, so any provider or screen can call useMe().
+ *
+ * The other providers are the local "drawers" (ADR 0011, 0013, 0014). They
+ * still use mock data and localStorage until Phases 4d-2 and 4d-3 move each
+ * domain to the API. Onboarding already moved: it reads /me.
  */
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
-      <OnboardingProvider>
-        <ChecklistProvider>
-          <SavedProvider>
-            <CommunityProvider>
-              <ChatProvider>
-                <RouterProvider router={router} />
-              </ChatProvider>
-            </CommunityProvider>
-          </SavedProvider>
-        </ChecklistProvider>
-      </OnboardingProvider>
-      {/* Floating panel that shows the cache live. Dev only: removed from production builds. */}
+      <ChecklistProvider>
+        <SavedProvider>
+          <CommunityProvider>
+            <ChatProvider>
+              <RouterProvider router={router} />
+            </ChatProvider>
+          </CommunityProvider>
+        </SavedProvider>
+      </ChecklistProvider>
+      {/* Floating panel (bottom corner) that shows the cache live. Dev only: removed from production builds. */}
       <ReactQueryDevtools initialIsOpen={false} buttonPosition="bottom-left" />
     </QueryClientProvider>
   </StrictMode>,

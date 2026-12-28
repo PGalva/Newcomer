@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
+import { useSignOut } from '@/api/session'
 import { Icon, ICON_STROKE, type IconName } from '@/components/icons'
 import { ArchPhoto } from '@/components/ui/ArchPhoto'
 import { Chip, type ChipTone } from '@/components/ui/Chip'
@@ -37,6 +38,7 @@ export function ProfileScreen() {
   const { joinedEvents, savedDeals } = useSaved()
   const { conversations } = useChat()
   const [menuOpen, setMenuOpen] = useState(false)
+  const signOut = useSignOut()
 
   // The open tab lives in the URL (?tab=groups): Chat's "See all" can link
   // straight to it, and a reload keeps it. useSearchParams reads and writes it.
@@ -62,8 +64,14 @@ export function ProfileScreen() {
     else navigate('/home')
   }
 
+  function handleSignOut() {
+    // DELETE /session ends the session on the server; the cache is cleared,
+    // so the next person on this browser starts from nothing
+    signOut.mutate(undefined, { onSettled: () => navigate('/login', { replace: true }) })
+  }
+
   function resetDemo() {
-    // Clears every "nc." key (all the drawers) and starts the app again
+    // Clears every "nc." key (the drawers still on localStorage until 4d-3) and starts again
     Object.keys(window.localStorage)
       .filter((k) => k.startsWith('nc.'))
       .forEach((k) => window.localStorage.removeItem(k))
@@ -100,6 +108,15 @@ export function ProfileScreen() {
                 className="min-h-11 cursor-pointer rounded-[12px] px-3 text-left text-label-s text-peach-ink hover:bg-subtle"
               >
                 Reset demo data
+              </button>
+              <button
+                role="menuitem"
+                type="button"
+                onClick={handleSignOut}
+                disabled={signOut.isPending}
+                className="min-h-11 cursor-pointer rounded-[12px] px-3 text-left text-label-s text-ink hover:bg-subtle"
+              >
+                {signOut.isPending ? 'Signing out…' : 'Sign out'}
               </button>
             </div>
           )}
