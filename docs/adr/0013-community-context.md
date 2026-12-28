@@ -1,6 +1,6 @@
 # 0013. Community state (questions, answers, helpful) in its own context
 
-- **Status:** Accepted
+- **Status:** Superseded by [0022](0022-server-state-tanstack-query.md) in Phase 4d (the data now comes from the API; the "store the fact, derive the rest" idea stays)
 - **Date:** 2026-12-23
 - **Deciders:** Pedro Barbosa
 
