@@ -64,7 +64,7 @@ Tests: `cd apps/api && bin/ci` (lint, security, tests) · `cd apps/web && npm ru
 - [x] Phase 4d-1 · Sign in, sign up and Location against the API (TanStack Query)
 - [x] Phase 4d-2 · Hub checklist, Deals and Meetups from the API (optimistic updates)
 - [x] Phase 4d-3 · Q&A, Chat and Profile from the API; no more mocks or localStorage in the app
-- [ ] Phase 4e · Realtime chat (Action Cable)
+- [x] Phase 4e · Realtime chat (Action Cable)
 
 ## Design source
 

@@ -29,3 +29,4 @@ Format: lightweight [MADR](https://adr.github.io/madr/). Copy `0000-template.md`
 | [0021](0021-authorization-and-idempotent-writes.md) | Authorization by scoping to the signed-in user, and idempotent toggles | Accepted | 4c-2 |
 | [0022](0022-server-state-tanstack-query.md) | Server state with TanStack Query | Accepted | 4d-1 |
 | [0023](0023-optimistic-updates.md) | Optimistic updates for toggles, and one id per content item | Accepted | 4d-2 |
+| [0024](0024-live-chat-action-cable.md) | Live chat with Action Cable, one stream per person | Accepted | 4e |

@@ -1,4 +1,5 @@
 import { Navigate, Outlet, useLocation } from 'react-router'
+import { useLiveChat } from '@/api/realtime'
 import { useMe } from '@/api/session'
 import { ErrorScreen, LoadingScreen } from '@/screens/StatusScreen'
 
@@ -10,10 +11,14 @@ import { ErrorScreen, LoadingScreen } from '@/screens/StatusScreen'
  *   null    -> signed out: go to Login, remembering where you were going
  *   a user  -> render the child route (<Outlet />)
  * A network or server error gets a retry button instead of a redirect.
+ *
+ * Signed-in screens also share one live-chat socket (ADR 0024), opened here
+ * so it stays connected while you move between tabs.
  */
 export function RequireAuth() {
   const location = useLocation()
   const { data: me, isPending, isError, refetch } = useMe()
+  useLiveChat() // hooks before any early return; it waits for `me` by itself
 
   if (isPending) return <LoadingScreen />
   if (isError) return <ErrorScreen onRetry={() => refetch()} />

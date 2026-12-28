@@ -57,6 +57,10 @@ Rails.application.configure do
   config.active_record.attributes_for_inspect = [ :id ]
 
   # Enable DNS rebinding protection and other `Host` header attacks.
+  # Live chat: only the web app's own site may open a socket (ADR 0024).
+  # Set APP_ORIGIN when deploying, e.g. https://newcomer.vercel.app
+  config.action_cable.allowed_request_origins = [ ENV["APP_ORIGIN"] ].compact
+
   # config.hosts = [
   #   "example.com",     # Allow requests from example.com
   #   /.*\.example\.com/ # Allow requests from subdomains like `www.example.com`

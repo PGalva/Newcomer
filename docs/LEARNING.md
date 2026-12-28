@@ -592,3 +592,48 @@ Read in this order: `src/api/questions.ts` (`useAddAnswer`: `setQueryData` + `in
 2. What would go wrong if two optimistic messages had the same temporary id?
 3. Why does the thread screen check `isPlaceholderData` before saying "No answers yet"?
 4. With no contexts left, where does "who am I" live, and how does a screen get it?
+
+## Phase 4e · Live chat
+
+**Core idea:** HTTP is a question and an answer: the browser asks, the server answers, the line hangs up. A **WebSocket** stays open, so the server can speak first. Action Cable is Rails' way to keep those lines open and send messages down them ([ADR 0024](adr/0024-live-chat-action-cable.md)).
+
+```
+Camilla sends "Hi"          Rails                                   Your browser
+──────────────────► Message.create! ── after commit ──► ChatChannel.broadcast_to(you)
+                                                              │ WebSocket /cable
+                                                              ▼
+                                   api/realtime.ts received() ─► setQueryData(…)
+                                                              ▼
+                                   open thread, chat list and badge re-render
+```
+
+Read in this order: `apps/api/app/channels/application_cable/connection.rb` → `chat_channel.rb` → `app/models/message.rb` (`broadcast_to_members`) → `apps/web/src/api/realtime.ts` → `layouts/RequireAuth.tsx`.
+
+### New concepts in this phase
+
+| Concept | Where to see it | One-line explanation |
+|---|---|---|
+| **WebSocket** | `/cable` | A connection that stays open in both directions. |
+| **Channel / stream** | `ChatChannel`, `stream_for current_user` | A named pipe on the socket; you only hear the streams you're subscribed to. |
+| **Broadcast** | `ChatChannel.broadcast_to(member, payload)` | Send one payload to everyone listening on a stream. |
+| **`after_create_commit`** | `Message` | Run after the transaction is saved for good, never for a rolled-back row. |
+| **Pub/sub adapter** | `config/cable.yml` | How broadcasts travel between processes; here Postgres `LISTEN/NOTIFY`. |
+| **Origin check** | `allowed_request_origins` | WebSockets skip CORS, so Rails checks which site opened the socket. |
+| **Socket → cache** | `receiveMessage` in `realtime.ts` | Push data into the same TanStack Query entries REST filled; screens don't know where it came from. |
+| **De-duplication** | `list.some((m) => m.id === message.id)` | The same message can arrive by REST and by socket: keep one. |
+| **Effect cleanup** | `return () => subscription.unsubscribe()` | Close what the effect opened (sign out, next user). |
+
+### Try it
+
+1. `bin/rails server` in `apps/api` and `npm run dev` in `apps/web`; sign in as the demo account and open Chat.
+2. In another terminal, in `apps/api`: `bin/rails "chat:say[camilla,Hello live!]"`. Watch Camilla's row jump to the top with a badge.
+3. Open that chat and run it again: the message appears in the thread and the badge stays at 0.
+4. DevTools → Network → WS → `/cable` → Messages: see the frames arrive.
+5. Stop Rails: the app keeps working on what's cached; start it again and the socket reconnects by itself.
+
+**Phase 4e questions**
+
+1. Why one stream per person instead of one per conversation?
+2. What could go wrong if the broadcast ran in `after_create` instead of `after_create_commit`?
+3. Your own message arrives twice: once from the POST, once from the socket. Where is the duplicate removed?
+4. Why do WebSockets need an origin check when the API already has the JSON-only rule for CSRF?
