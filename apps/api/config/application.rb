@@ -33,7 +33,9 @@ module NewcomerApi
     # These settings can be overridden in specific environments using the files
     # in config/environments, which are processed later.
     #
-    # config.time_zone = "Central Time (US & Canada)"
+    # Newcomer starts in British Columbia: "Sat 10:00" and "this weekend" mean
+    # Vancouver time. The database still stores UTC; this is how Rails reads it.
+    config.time_zone = "America/Vancouver"
     # config.eager_load_paths << Rails.root.join("extras")
 
     # Only loads a smaller set of middleware suitable for API only apps.
