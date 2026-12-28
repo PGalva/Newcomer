@@ -1,6 +1,7 @@
 import type { IconName } from '@/components/icons'
 import type { ChipTone } from '@/components/ui/Chip'
 import type { Tint } from '@/components/ui/tints'
+import type { ArrivalId } from '@/mocks/onboarding'
 
 /*
  * How content LOOKS, kept in the web app (ADR 0018).
@@ -47,6 +48,33 @@ const dealLooks: Record<string, { tone: DealTone; kind: string }> = {
 }
 
 export const dealLook = (category: string) => dealLooks[category] ?? { tone: 'peach' as const, kind: 'Other' }
+
+// ---- Q&A (Figma 242:369) ----------------------------------------------------
+export type QuestionCategory = 'paperwork' | 'housing' | 'transit' | 'social'
+
+export const questionCategories: { id: QuestionCategory | 'all'; label: string; tone: ChipTone }[] = [
+  { id: 'all', label: 'All', tone: 'ink' },
+  { id: 'paperwork', label: 'Paperwork', tone: 'lavender' },
+  { id: 'housing', label: 'Housing', tone: 'peach' },
+  { id: 'transit', label: 'Transit', tone: 'mint' },
+  { id: 'social', label: 'Social', tone: 'pink' },
+]
+
+export const questionCategory = (id: string) => questionCategories.find((c) => c.id === id) ?? { id, label: 'Other', tone: 'neutral' as ChipTone }
+
+// ---- Profile (Figma 247:686) -------------------------------------------------
+/** The residency chip, from the arrival answer in onboarding */
+export const residencyLabel: Record<ArrivalId, string> = {
+  'not-yet': 'Arriving soon',
+  'this-month': 'New resident · this month',
+  '1-3-months': 'New resident · 1–3 months',
+  '3-12-months': 'In BC 3–12 months',
+  'over-a-year': 'Veteran · 1 yr+',
+}
+
+// Interest chips: colours cycle in order
+const interestTones: ChipTone[] = ['mint', 'peach', 'lavender', 'pink']
+export const interestTone = (index: number) => interestTones[index % interestTones.length]!
 
 // ---- Meetups (Figma 244:493) ----------------------------------------------
 export type EventCategory = 'outdoor' | 'social' | 'networking'

@@ -22,6 +22,10 @@ export type Me = Person & {
   arrival: ArrivalId | null
   country: string | null
   bio: string | null
+  neighbourhoods: string[]
+  interests: string[]
+  questionsCount: number
+  answersCount: number
 }
 
 export const meKey = ['me'] as const
