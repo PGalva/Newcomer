@@ -11,7 +11,9 @@ default: &default
   port: <%= ENV.fetch("DB_PORT", 5432) %>
   username: <%= ENV.fetch("DB_USER", "newcomer") %>
   password: <%= ENV.fetch("DB_PASSWORD", "newcomer") %>
-  max_connections: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+  # Puma threads (3) + Action Cable workers (4) + its Postgres listener (1),
+  # with room to spare. Live chat needs more than the request threads alone.
+  max_connections: <%= ENV.fetch("DB_POOL") { 10 } %>
 
 development:
   <<: *default

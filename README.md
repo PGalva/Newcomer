@@ -65,6 +65,8 @@ Tests: `cd apps/api && bin/ci` (lint, security, tests) · `cd apps/web && npm ru
 - [x] Phase 4d-2 · Hub checklist, Deals and Meetups from the API (optimistic updates)
 - [x] Phase 4d-3 · Q&A, Chat and Profile from the API; no more mocks or localStorage in the app
 - [x] Phase 4e · Realtime chat (Action Cable)
+- [x] Phase 5a · Deploy files: Vercel (web) + Render (API, Postgres), see [docs/DEPLOY.md](docs/DEPLOY.md)
+- [ ] Phase 5b · PWA: install on the phone
 
 ## Design source
 

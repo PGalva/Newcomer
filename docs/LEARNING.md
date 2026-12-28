@@ -637,3 +637,45 @@ Read in this order: `apps/api/app/channels/application_cable/connection.rb` → 
 2. What could go wrong if the broadcast ran in `after_create` instead of `after_create_commit`?
 3. Your own message arrives twice: once from the POST, once from the socket. Where is the duplicate removed?
 4. Why do WebSockets need an origin check when the API already has the JSON-only rule for CSRF?
+
+## Phase 5a · Ready to deploy
+
+**Core idea:** in development one server (Vite) pretended the web app and the API were one site. In production they are two hosts, and the browser draws a hard line between *sites*: cookies don't cross it. The deploy keeps REST on one site (Vercel forwards `/api`) and gives the WebSocket, which can't be forwarded, a short-lived ticket ([ADR 0025](adr/0025-deploy-vercel-render.md), steps in [DEPLOY.md](DEPLOY.md)).
+
+```
+                 same site: cookie sent                       other site: no cookie
+Browser ──► app.vercel.app/api/v1/me ──rewrite──► Render      Browser ──► wss://api.onrender.com/cable?token=…
+                         │                                                   ▲
+                         └─ POST /api/v1/cable_token  ─► { token }  ─────────┘ (valid for 1 minute)
+```
+
+Read in this order: `render.yaml` → `apps/api/bin/render-build.sh` → `apps/api/app/controllers/api/v1/cable_tokens_controller.rb` → `app/channels/application_cable/connection.rb` → `apps/web/vercel.json` → `apps/web/src/api/realtime.ts` (`refreshTicket`, `getConsumer`).
+
+### New concepts in this phase
+
+| Concept | Where to see it | One-line explanation |
+|---|---|---|
+| **Site vs origin** | ADR 0025 | `app.vercel.app` and `api.onrender.com` are different sites; `app.x.com` and `api.x.com` are one site. |
+| **Reverse proxy (rewrite)** | `vercel.json` | Vercel fetches `/api/*` from Render for you; the browser never sees Render's address. |
+| **SPA fallback** | the `/(.*)` → `/index.html` rewrite | Any URL loads the app; React Router picks the screen. Without it, reloading `/chat/7` is a 404. |
+| **Signed, expiring ids** | `signed_id(purpose:, expires_in:)` | A tamper-proof ticket Rails can check without storing it anywhere. |
+| **Purpose** | `purpose: :cable` | A ticket made for the socket can't be used as anything else. |
+| **Infrastructure as code** | `render.yaml` | The servers are described in the repo, reviewed in PRs like code. |
+| **Build-time env vars** | `VITE_CABLE_URL`, `env.d.ts` | Vite bakes them into the bundle: public by definition, never secrets. |
+| **Runtime env vars** | `APP_ORIGIN`, `SECRET_KEY_BASE` | Read by Rails when it starts; secrets live here, not in the repo. |
+| **Cold start** | free Render plan | A sleeping server takes time to answer its first request. |
+| **Log filtering** | `filter_parameters` | `?token=` shows as `[FILTERED]` in the logs. |
+
+### Try it
+
+1. Follow [DEPLOY.md](DEPLOY.md) to put your own copy online.
+2. On the live site, DevTools → Network: `/api/v1/me` goes to your Vercel host; the WS row goes to Render with `?token=`.
+3. Copy that token and try it again after two minutes (e.g. with `wscat`): refused.
+4. Reload on `/chat/…`: the app loads (SPA fallback).
+
+**Phase 5a questions**
+
+1. Why does REST work with the cookie but the WebSocket needs a ticket?
+2. What could someone do with a leaked ticket, and for how long?
+3. Why is `VITE_CABLE_URL` fine to expose, but `SECRET_KEY_BASE` must never be in the repo?
+4. With a custom domain (`app.` and `api.`), what could we remove?
