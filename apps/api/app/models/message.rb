@@ -10,4 +10,16 @@ class Message < ApplicationRecord
   validates :body, presence: true, length: { maximum: 4_000 }, if: :text?
   validates :event, presence: true, if: :meetup?
   validates :body, absence: true, if: :meetup?
+  validate :author_is_member, on: :create
+
+  private
+
+  # Controllers already look conversations up through current_user (so a
+  # stranger gets a 404). This is the second line of defence: no code path,
+  # console or future endpoint can post into a chat its author isn't in.
+  def author_is_member
+    return if conversation.nil? || author.nil?
+
+    errors.add(:author, "isn't a member of this conversation") unless conversation.memberships.exists?(user_id: author_id)
+  end
 end
