@@ -30,6 +30,18 @@ module Api
         assert_response :not_found
       end
 
+      test "questions: the ones I asked and the ones I answered" do
+        get api_v1_questions_path(mine: "asked")
+        assert_equal [ questions(:sin).id ], json.map { |q| q["id"] }
+
+        get api_v1_questions_path(mine: "answered")
+        assert_equal [], json
+
+        get api_v1_me_path
+        assert_equal 1, json["questionsCount"]
+        assert_equal 0, json["answersCount"]
+      end
+
       test "events: upcoming meetups in my city, with joinedByMe and [lng, lat]" do
         get api_v1_events_path
         assert_response :ok
