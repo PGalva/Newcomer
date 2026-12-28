@@ -26,3 +26,4 @@ Format: lightweight [MADR](https://adr.github.io/madr/). Copy `0000-template.md`
 | [0018](0018-data-model.md) | Data model: store facts, derive results | Accepted | 4b |
 | [0019](0019-cookie-sessions.md) | Sign in with a signed, httpOnly session cookie | Accepted | 4c-1 |
 | [0020](0020-json-contract-serializers.md) | The JSON contract: plain Ruby serializers in camelCase | Accepted | 4c-1 |
+| [0021](0021-authorization-and-idempotent-writes.md) | Authorization by scoping to the signed-in user, and idempotent toggles | Accepted | 4c-2 |

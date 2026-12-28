@@ -37,6 +37,19 @@ bin/rails console           # then e.g. User.find_by(handle: "allora").membershi
 | `GET /api/v1/conversations/:id` | One chat with its messages (404 if you're not a member) |
 | `GET /api/v1/deals` | Deals in your city with `savedByMe` (`?category=`) |
 | `GET /api/v1/checklist` | Survival Hub steps with `done` |
+| `PATCH /api/v1/me` | Edit your own profile `{ me: { bio, arrival, city, … } }` |
+| `POST /api/v1/questions` | Ask `{ question: { text, category, area?, eventId? } }` |
+| `DELETE /api/v1/questions/:id` | Delete your own question (404 if it isn't yours) |
+| `POST /api/v1/questions/:id/answers` | Answer `{ answer: { text } }` |
+| `DELETE /api/v1/answers/:id` | Delete your own answer |
+| `POST` / `DELETE /api/v1/answers/:id/vote` | Mark helpful / undo (not on your own answer) |
+| `POST` / `DELETE /api/v1/events/:id/join` | "I'm in" / leave |
+| `POST` / `DELETE /api/v1/deals/:slug/save` | Save / unsave a deal |
+| `POST` / `DELETE /api/v1/checklist/:slug/completion` | Tick / untick a step |
+| `POST /api/v1/conversations/:id/messages` | `{ message: { text } }` or `{ message: { eventId } }` (members only) |
+| `PATCH /api/v1/conversations/:id/read` | Mark the chat read |
+
+Writes need `Content-Type: application/json` (ADR 0019). Toggles are idempotent and answer 200 with the new state (ADR 0021).
 
 Auth: [ADR 0019](../../docs/adr/0019-cookie-sessions.md). JSON shapes: [ADR 0020](../../docs/adr/0020-json-contract-serializers.md), `app/serializers/`. Demo login: `allora@newcomer.test` / `newcomer-demo`.
 
