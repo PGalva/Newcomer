@@ -36,3 +36,11 @@ export function dayLabel(sentAt: number, now = Date.now()) {
   if (days < 7) return new Date(sentAt).toLocaleDateString('en-CA', { weekday: 'long' })
   return new Date(sentAt).toLocaleDateString('en-CA', { month: 'long', day: 'numeric' })
 }
+
+/** "12m", "3h", "2d" for a feed card, from an ISO date the API sent */
+export function timeAgo(iso: string, now = Date.now()) {
+  const minutes = Math.max(0, Math.round((now - Date.parse(iso)) / MINUTE))
+  if (minutes < 60) return `${minutes}m`
+  if (minutes < 60 * 24) return `${Math.round(minutes / 60)}h`
+  return `${Math.round(minutes / 1440)}d`
+}

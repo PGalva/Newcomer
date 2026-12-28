@@ -8,6 +8,9 @@ module Api
       def index
         questions = Question.newest_first.includes(:author, :event, answers: :author)
         questions = questions.where(category: params[:category]) if params[:category].present?
+        # Profile's Questions tab: ?mine=asked or ?mine=answered
+        questions = questions.where(author: current_user) if params[:mine] == "asked"
+        questions = questions.where(id: current_user.answers.select(:question_id)) if params[:mine] == "answered"
         render json: QuestionSerializer.many(questions, viewer: current_user, voted_answer_ids: voted_answer_ids)
       end
 

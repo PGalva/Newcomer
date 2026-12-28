@@ -1,6 +1,6 @@
 # 0011. One context per concern: Checklist and Saved next to Onboarding
 
-- **Status:** Accepted
+- **Status:** Superseded by [0022](0022-server-state-tanstack-query.md) in Phase 4d (the data now comes from the API; the "store the fact, derive the rest" idea stays)
 - **Date:** 2026-12-22
 - **Deciders:** Pedro Barbosa
 

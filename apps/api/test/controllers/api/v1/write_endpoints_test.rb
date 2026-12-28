@@ -15,6 +15,14 @@ module Api
         assert_equal "this-month", users(:allora).reload.arrival
       end
 
+      test "PATCH /me sets neighbourhoods and interests" do
+        patch api_v1_me_path, as: :json, params: { me: { neighbourhoods: [ "Ambleside" ], interests: [ "Hiking", "Cooking" ] } }
+
+        assert_response :ok
+        assert_equal [ "Ambleside" ], json["neighbourhoods"]
+        assert_equal [ "Hiking", "Cooking" ], users(:allora).reload.interests
+      end
+
       test "PATCH /me validates like sign-up does" do
         patch api_v1_me_path, as: :json, params: { me: { arrival: "yesterday" } }
 

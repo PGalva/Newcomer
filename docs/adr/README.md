@@ -15,11 +15,11 @@ Format: lightweight [MADR](https://adr.github.io/madr/). Copy `0000-template.md`
 | [0007](0007-lucide-icons.md) | lucide-react for the Figma icon set | Accepted | 2 |
 | [0008](0008-component-build-order.md) | Build components before screens | Accepted | 2 |
 | [0009](0009-stateless-pattern-components.md) | Pattern components are stateless: data in, events out | Accepted | 2b |
-| [0010](0010-onboarding-context-localstorage.md) | Onboarding state in React Context, persisted in localStorage | Accepted | 3a |
-| [0011](0011-independent-contexts.md) | One context per concern: Checklist and Saved next to Onboarding | Accepted | 3b |
+| [0010](0010-onboarding-context-localstorage.md) | Onboarding state in React Context, persisted in localStorage | Superseded by 0022 | 3a |
+| [0011](0011-independent-contexts.md) | One context per concern: Checklist and Saved next to Onboarding | Superseded by 0022 | 3b |
 | [0012](0012-maplibre-openfreemap.md) | Real map with MapLibre GL JS and OpenFreeMap tiles | Accepted | 3c-1 |
-| [0013](0013-community-context.md) | Community state (questions, answers, helpful) in its own context | Accepted | 3c-1 |
-| [0014](0014-chat-context.md) | Chat state in its own context, unread derived from read markers | Accepted | 3c-2 |
+| [0013](0013-community-context.md) | Community state (questions, answers, helpful) in its own context | Superseded by 0022 | 3c-1 |
+| [0014](0014-chat-context.md) | Chat state in its own context, unread derived from read markers | Superseded by 0022 | 3c-2 |
 | [0015](0015-profile-derived-state.md) | The Profile stores nothing: numbers and tabs are derived | Accepted | 3c-2 |
 | [0016](0016-rails-api-postgres.md) | Back end: Rails 8.1 in API mode with PostgreSQL | Accepted | 4a |
 | [0017](0017-monorepo.md) | One repository for web and API (monorepo) | Accepted | 4a |

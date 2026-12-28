@@ -10,7 +10,7 @@ module Api
       end
 
       def update
-        attrs = params.require(:me).permit(:name, :bio, :country, :arrival, :city)
+        attrs = params.require(:me).permit(:name, :bio, :country, :arrival, :city, neighbourhoods: [], interests: [])
         attrs[:city] = City.find_by!(slug: attrs[:city]) if attrs.key?(:city)
         current_user.update!(attrs)
         render json: MeSerializer.one(current_user)

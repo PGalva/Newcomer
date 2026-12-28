@@ -6,7 +6,12 @@ class MeSerializer < ApplicationSerializer
       city: record.city && CitySerializer.one(record.city),
       arrival: record.arrival,
       country: record.country,
-      bio: record.bio
+      bio: record.bio,
+      neighbourhoods: record.neighbourhoods,
+      interests: record.interests,
+      # Profile stats: two COUNT queries, cheaper than sending every question
+      questionsCount: record.questions.count,
+      answersCount: record.answers.count
     )
   end
 end

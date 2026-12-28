@@ -6,36 +6,35 @@ import { ChatRow } from '@/components/ui/ChatRow'
 import { IconButton } from '@/components/ui/IconButton'
 import { LocationPill } from '@/components/ui/LocationPill'
 import { Toast } from '@/components/ui/Toast'
-import { useChat } from '@/context/ChatContext'
-import { useCommunity } from '@/context/CommunityContext'
+import { useConversations, type ChatMessage, type Conversation } from '@/api/chat'
 import { useOnboarding } from '@/context/OnboardingContext'
 import { shortAgo } from '@/lib/time'
-import type { ChatMessage, Conversation } from '@/mocks/chat'
+import { InlineError, InlineLoading } from '@/screens/StatusScreen'
 
 /*
  * 5 · Chat & groups (Figma 246:580)
- * Everything on this screen is derived from ChatContext: the order of the
- * rows, the last message, the time label and the unread badge.
+ * GET /conversations sends the rows already ordered, each with its last
+ * message and unread count. The screen only turns them into labels.
  */
 export function ChatListScreen() {
   const navigate = useNavigate()
   const { city } = useOnboarding()
-  const { person } = useCommunity()
-  const { conversations, lastMessage, unreadCount } = useChat()
+  const conversations = useConversations()
 
   const [toast, setToast] = useState<string | null>(null)
   const closeToast = useCallback(() => setToast(null), [])
 
-  const groups = conversations.filter((c) => c.kind === 'group')
-  const chats = conversations.filter((c) => c.kind !== 'group')
+  const all = conversations.data ?? []
+  const groups = all.filter((c) => c.kind === 'group')
+  const chats = all.filter((c) => c.kind !== 'group')
 
   /** "Marcus: Meeting by…" in group chats, "You: …" for your own messages */
-  function preview(c: Conversation, m: ChatMessage | undefined) {
+  function preview(c: Conversation, m: ChatMessage | null) {
     if (!m) return 'No messages yet'
     const body = m.kind === 'text' ? m.text : 'Shared a meetup'
-    if (m.authorId === 'me') return `You: ${body}`
+    if (m.mine) return `You: ${body}`
     if (c.kind === 'dm') return body
-    return `${person(m.authorId).name.split(' ')[0]}: ${body}`
+    return `${m.author.name.split(' ')[0]}: ${body}`
   }
 
   const LockIcon = Icon.lock
@@ -60,7 +59,7 @@ export function ChatListScreen() {
         <ul className="flex gap-2.5 overflow-x-auto px-5 pb-1">
           {groups.map((g) => (
             <li key={g.id}>
-              <ArchTile name={g.title} members={g.members ?? 0} photo={g.photo} to={`/chat/${g.id}`} />
+              <ArchTile name={g.title} members={g.members} photo={g.photo ?? undefined} to={`/chat/${g.id}`} />
             </li>
           ))}
         </ul>
@@ -79,19 +78,26 @@ export function ChatListScreen() {
       </div>
 
       <section aria-label="Conversations" className="px-5">
+        {conversations.isPending && <InlineLoading label="Loading your chats…" />}
+        {conversations.isError && <InlineError what="your chats" onRetry={() => conversations.refetch()} />}
+        {conversations.isSuccess && all.length === 0 && (
+          <p className="rounded-card bg-surface p-5 text-center text-body text-ink-secondary">
+            No chats yet. <span className="accent">Join a meetup</span> or answer a question to meet your neighbours.
+          </p>
+        )}
         <ul>
           {chats.map((c) => {
-            const m = lastMessage(c.id)
+            const m = c.lastMessage
             return (
               <li key={c.id}>
                 <ChatRow
                   to={`/chat/${c.id}`}
                   name={c.title}
-                  tag={c.tag}
-                  avatar={c.avatar}
+                  tag={c.tag ?? undefined}
+                  avatar={c.avatar ?? undefined}
                   lastMessage={preview(c, m)}
                   time={m ? shortAgo(m.sentAt) : ''}
-                  unreadCount={unreadCount(c.id)}
+                  unreadCount={c.unreadCount}
                 />
               </li>
             )

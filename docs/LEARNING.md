@@ -550,3 +550,45 @@ Read in this order: `src/api/optimistic.ts` → `src/api/checklist.ts` (the shor
 2. What does the user see if `onError` didn't roll back, and why does `onSettled` still refetch after a success?
 3. Why patch `joinedByMe` in the cache and compute "Joined" and "5 interested" in `select`, instead of caching the finished text?
 4. `useEvent` uses `placeholderData` from the list. What does the Home card show without it, the first time?
+
+## Phase 4d-3 · Q&A, Chat and Profile from the API
+
+**Core idea:** once every screen reads the same cache, the app needs no "drawers" of its own. Each screen asks for what it shows (`useQuestions`, `useConversation`, `useMe`), and a change made on one screen reaches the others through the cache: post an answer and the Profile's count follows.
+
+```
+Before (Phase 3)                          Now (Phase 4d)
+main.tsx                                  main.tsx
+└─ Onboarding / Checklist / Saved /       └─ QueryClientProvider  (one cache)
+   Community / Chat providers                └─ RouterProvider
+   └─ each one: useLocalStorage + mocks         every screen: useXxx() → /api/v1/…
+```
+
+Read in this order: `src/api/questions.ts` (`useAddAnswer`: `setQueryData` + `invalidateQueries`) → `src/screens/home/QuestionThreadScreen.tsx` → `src/api/chat.ts` (optimistic send with a temporary id) → `src/screens/chat/ChatThreadScreen.tsx` → `src/screens/profile/ProfileScreen.tsx`.
+
+### New concepts in this phase
+
+| Concept | Where to see it | One-line explanation |
+|---|---|---|
+| **`setQueryData` with an updater** | `useAddAnswer`, `useMarkRead` | `setQueryData(key, (old) => new)`: change a cached value from its previous value. |
+| **Write, then invalidate what depends on it** | `useAskQuestion` | The new thread goes in the cache; lists and counts elsewhere are marked stale. |
+| **Temporary ids** | `useSendMessage` | A negative id marks a message the server hasn't confirmed; the refetch replaces it. |
+| **`isPlaceholderData`** | the thread screen | Tells you the screen is showing borrowed data (the feed's copy), so you can say "Loading answers…". |
+| **`removeQueries`** | `useDeleteQuestion` | Drop a cache entry that no longer exists on the server. |
+| **Stable `mutate`** | `useMarkRead` in an effect | `mutate` keeps the same identity between renders, so it's safe in a dependency list. |
+| **Ids from the server** | `/chat/7`, `/home/questions/12` | URL params are strings: `Number(id)` before using them as cache keys. |
+| **Empty states** | Chat, Profile | A new account sees a friendly sentence, not a blank screen. |
+
+### Try it
+
+1. Pull, then in `apps/api`: `bin/rails db:migrate` and `bin/rails db:seed`.
+2. Home: ask a question. The thread opens at once; in the devtools, find `["questions", "detail", …]` already filled.
+3. Answer it, then open the Profile: Answers went up by one.
+4. Open a chat with an unread badge, go back: the badge is gone. Send a message with "Slow 3G" on: watch "Sending…" turn into a time.
+5. Create a new account and visit every tab: everything starts empty.
+
+**Phase 4d-3 questions**
+
+1. `useAddAnswer` uses `setQueryData` for the thread but `invalidateQueries` for the lists. Why not the same for both?
+2. What would go wrong if two optimistic messages had the same temporary id?
+3. Why does the thread screen check `isPlaceholderData` before saying "No answers yet"?
+4. With no contexts left, where does "who am I" live, and how does a screen get it?

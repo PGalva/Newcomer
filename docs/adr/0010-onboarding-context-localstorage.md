@@ -1,6 +1,6 @@
 # 0010. Onboarding state in React Context, persisted in localStorage
 
-- **Status:** Accepted
+- **Status:** Superseded by [0022](0022-server-state-tanstack-query.md) in Phase 4d (the data now comes from the API; the "store the fact, derive the rest" idea stays)
 - **Date:** 2026-12-22
 - **Deciders:** Pedro Barbosa
 

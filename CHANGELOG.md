@@ -2,6 +2,17 @@
 
 What changed in each phase, in plain language. Technical reasons live in [`docs/adr/`](docs/adr/README.md).
 
+## Phase 4d-3 · Q&A, Chat and Profile from the API — 2026-12-28
+
+- **Every screen reads the API now.** No more demo data or `localStorage` in the app; mocks were removed (Storybook stories never used them).
+- **Q&A:** the feed, asking, answering and Helpful all go through the API. Helpful changes at once (optimistic) and you can't mark your own answer.
+- **Chat:** your conversations, unread badges, messages, sending and sharing a meetup. Your message appears at once with "Sending…". New messages from others appear when you reopen the chat; live delivery is Phase 4e.
+- **Profile:** stats, neighbourhoods and interests come from your account; the Questions tab lists what you asked and answered.
+- **New accounts start empty and honest:** no chats, no questions, no chips, with friendly empty states.
+- **Removed:** the "Reset demo data" menu item (nothing is stored in the browser any more).
+- **API:** `users.neighbourhoods` and `users.interests`, activity counts on `GET /me`, `GET /questions?mine=asked|answered`. Run `bin/rails db:migrate` and `bin/rails db:seed` after pulling.
+- ADRs 0010, 0011, 0013 and 0014 (the localStorage contexts) are now superseded by ADR 0022.
+
 ## Phase 4d-2 · Hub, Deals and Meetups from the API — 2026-12-28
 
 - **Your checklist is yours:** the Survival Hub reads your steps from the API; ticking, unticking and Undo save to your account and survive a reload or another device.
@@ -11,7 +22,6 @@ What changed in each phase, in plain language. Technical reasons live in [`docs/
 - **Meetup times in Vancouver time**, wherever you open the app from.
 - **Loading and error states** for the checklist, deals and meetups, each with "Try again".
 - **API:** meetups have readable ids (`/events/walk`), and `GET /events/:slug` and `GET /events?joined=true` are new. Run `bin/rails db:migrate` and `bin/rails db:seed` after pulling.
-- Home's questions, Chat and the Profile header still use demo data until Phase 4d-3.
 
 ## Phase 4d-1 · Sign in from the app — 2026-12-28
 
