@@ -41,6 +41,19 @@ module Api
         assert_equal "west-vancouver", walk["cityId"]
       end
 
+      test "events: one meetup by slug, and the ones I joined" do
+        get api_v1_event_path("walk")
+        assert_response :ok
+        assert_equal "walk", json["id"]
+        assert json["joinedByMe"]
+
+        get api_v1_events_path(joined: true)
+        assert_equal [ "walk" ], json.map { |e| e["id"] }
+
+        get api_v1_event_path("nope")
+        assert_response :not_found
+      end
+
       test "conversations: unread counts, DM titled by the other person, last message" do
         get api_v1_conversations_path
         assert_response :ok
