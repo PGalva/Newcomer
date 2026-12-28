@@ -500,3 +500,53 @@ Read in this order: `src/lib/api.ts` → `src/api/queryClient.ts` → `src/api/s
 3. After signing in we call `setQueryData(['me'], me)` instead of refetching `/me`. Why?
 4. `useOnboarding()` kept the same return shape. What did that save us in this phase?
 
+
+## Phase 4d-2 · Hub, Deals and Meetups from the API
+
+**Core idea:** don't make people wait for the server to agree with a tap. Change the cache first, send the request, and undo the change if the server says no. That's an **optimistic update** ([ADR 0023](adr/0023-optimistic-updates.md)).
+
+```
+tap "I'm in"
+   │
+   ├─ onMutate   cancel refetches · save the cache · patch every ['events', …] entry ─► map, Home, Chat, Profile update now
+   │
+   ├─ POST /api/v1/events/walk/join ...... (the network takes its time)
+   │
+   ├─ onError    put the saved cache back  (only if it failed)
+   └─ onSettled  invalidate ['events'] ─► refetch: the server has the last word
+```
+
+Read in this order: `src/api/optimistic.ts` → `src/api/checklist.ts` (the shortest full example) → `src/screens/hub/HubScreen.tsx` → `src/api/events.ts` (key family, `placeholderData`) → `src/screens/home/HomeScreen.tsx` (`MeetupFeedCard`) → `src/lib/look.ts`.
+
+### New concepts in this phase
+
+| Concept | Where to see it | One-line explanation |
+|---|---|---|
+| **Optimistic update** | `useToggleStep`, `useToggleSave`, `useToggleJoin` | Update the screen before the server answers; roll back on error. |
+| **`onMutate` / `onError` / `onSettled`** | the three toggle hooks | Before the request, if it fails, and always at the end. `onMutate` returns the context `onError` receives. |
+| **`cancelQueries`** | `patchCache` | Stops a refetch in flight so an old answer can't overwrite the patch. |
+| **Query key families** | `['events', 'list' \| 'detail', …]` | Keys are hierarchical: `['events']` matches every key that starts with it. |
+| **`setQueriesData`** | `patchCache` | Patch many cached queries at once (plural), not just one key. |
+| **`invalidateQueries`** | `onSettled` | Mark data stale and refetch what's on screen. |
+| **`select`** | `useChecklist`, `useEvents` | Derive from cached data on the way out; the cache keeps the server's shape. |
+| **`placeholderData`** | `useEvent` | Show the copy already in a list while the single item loads. |
+| **`enabled`** | `useEvent(c.eventId)` | Don't run a query until it has what it needs. |
+| **Per-call callbacks** | `toggleStep.mutate(vars, { onError })` | The hook handles the cache; the screen decides what to tell the user. |
+| **Hooks can't be conditional** | `MeetupFeedCard` | Move the hook into a component you render conditionally. |
+| **Discriminated union for UI state** | `ToastState` in the Hub | `{ kind: 'undo' } \| { kind: 'error' }`: TypeScript knows which fields exist. |
+| **Time zones** | `formatWhen`, `config.time_zone` | Store UTC, show the time of the place where the event happens. |
+
+### Try it
+
+1. Pull, then in `apps/api`: `bin/rails db:migrate` and `bin/rails db:seed`.
+2. Hub: tick a step. In DevTools → Network, set throttling to "Slow 3G" and tick again: the row changes at once, the request finishes later.
+3. Stop Rails (`Ctrl+C`) and tick a step: it flips, then flips back, and the toast says "Couldn't save that".
+4. Meetups: "I'm in" on a meetup, then open the Profile's Saved tab and Home: it's joined everywhere. In the devtools, watch the `["events", …]` queries refetch.
+5. Sign in as a new account: the checklist starts empty, nothing saved, nothing joined.
+
+**Phase 4d-2 questions**
+
+1. Why does `patchCache` call `cancelQueries` before patching?
+2. What does the user see if `onError` didn't roll back, and why does `onSettled` still refetch after a success?
+3. Why patch `joinedByMe` in the cache and compute "Joined" and "5 interested" in `select`, instead of caching the finished text?
+4. `useEvent` uses `placeholderData` from the list. What does the Home card show without it, the first time?
