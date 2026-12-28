@@ -5,25 +5,23 @@ import { Chip } from '@/components/ui/Chip'
 import { IconButton } from '@/components/ui/IconButton'
 import { LocationPill } from '@/components/ui/LocationPill'
 import { Logo } from '@/components/ui/Logo'
-import { QuestionCard } from '@/components/ui/QuestionCard'
+import { QuestionCard, type QuestionCardBase, type QuestionCardProps } from '@/components/ui/QuestionCard'
 import { Toast } from '@/components/ui/Toast'
+import { useEvent, useToggleJoin } from '@/api/events'
 import { useCommunity } from '@/context/CommunityContext'
 import { useOnboarding } from '@/context/OnboardingContext'
-import { useSaved } from '@/context/SavedContext'
 import { questionCategories, timeAgo, type Question, type QuestionCategory } from '@/mocks/community'
-import { events } from '@/mocks/events'
 import { FeedTabs } from './FeedTabs'
 
 /*
  * 3 · Home · Q&A feed (Figma 242:369)
  * Local UI state: filter, composer text, toast. Shared state: questions
- * (CommunityContext) and joined meetups (SavedContext).
+ * (CommunityContext, until 4d-3) and meetups (API, useEvent).
  */
 export function HomeScreen() {
   const navigate = useNavigate()
   const { name, city } = useOnboarding()
   const { questions, person, askQuestion } = useCommunity()
-  const { isEventJoined, toggleEvent } = useSaved()
 
   const [category, setCategory] = useState<QuestionCategory | 'all'>('all')
   const [draft, setDraft] = useState('')
@@ -104,7 +102,7 @@ export function HomeScreen() {
 
       <section aria-label="Questions" className="flex flex-col gap-[18px]">
         {visible.map((q) => (
-          <FeedCard key={q.id} q={q} person={person} isEventJoined={isEventJoined} toggleEvent={toggleEvent} />
+          <FeedCard key={q.id} q={q} person={person} />
         ))}
         {visible.length === 0 && (
           <p className="rounded-card bg-surface p-5 text-center text-body text-ink-secondary">
@@ -135,17 +133,7 @@ export function HomeScreen() {
 }
 
 /* Maps one Question to the right QuestionCard variant */
-function FeedCard({
-  q,
-  person,
-  isEventJoined,
-  toggleEvent,
-}: {
-  q: Question
-  person: ReturnType<typeof useCommunity>['person']
-  isEventJoined: (id: string) => boolean
-  toggleEvent: (id: string) => void
-}) {
+function FeedCard({ q, person }: { q: Question; person: ReturnType<typeof useCommunity>['person'] }) {
   const navigate = useNavigate()
   const author = person(q.authorId)
   const category = questionCategories.find((c) => c.id === q.category)!
@@ -164,17 +152,7 @@ function FeedCard({
   const onAnswer = () => navigate(`/home/questions/${q.id}`, { state: { focusComposer: true } })
 
   if (q.eventId) {
-    const event = events.find((e) => e.id === q.eventId)
-    return (
-      <QuestionCard
-        {...base}
-        variant="meetup"
-        tags={tags}
-        interested={event?.going ?? 0}
-        joined={isEventJoined(q.eventId)}
-        onJoin={() => toggleEvent(q.eventId!)}
-      />
-    )
+    return <MeetupFeedCard base={base} tags={tags} eventId={q.eventId} />
   }
   if (q.flaggedBy) {
     return <QuestionCard {...base} variant="scam" flaggedBy={q.flaggedBy} redFlagsHref={`/home/questions/${q.id}`} onAnswer={onAnswer} />
@@ -193,6 +171,35 @@ function FeedCard({
           ? { name: topAuthor.name, avatar: topAuthor.avatar, badge: topAuthor.badge?.label ?? topAuthor.residency, text: top.text, helpful: top.helpful }
           : undefined
       }
+    />
+  )
+}
+
+/*
+ * A question about a meetup. Its own component because it calls hooks
+ * (useEvent): hooks can't sit inside an `if` in FeedCard, but a component
+ * rendered inside the `if` can call them freely.
+ */
+function MeetupFeedCard({
+  base,
+  tags,
+  eventId,
+}: {
+  base: QuestionCardBase
+  tags: Extract<QuestionCardProps, { variant: 'meetup' }>['tags']
+  eventId: string
+}) {
+  const { data: event } = useEvent(eventId)
+  const toggleJoin = useToggleJoin()
+  const joined = event?.joined ?? false
+  return (
+    <QuestionCard
+      {...base}
+      variant="meetup"
+      tags={tags}
+      interested={event?.going ?? 0}
+      joined={joined}
+      onJoin={() => toggleJoin.mutate({ id: eventId, join: !joined })}
     />
   )
 }

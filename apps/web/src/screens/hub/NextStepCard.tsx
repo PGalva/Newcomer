@@ -4,13 +4,13 @@ import { Button } from '@/components/ui/Button'
 import { Chip } from '@/components/ui/Chip'
 import { tintClasses } from '@/components/ui/tints'
 import { cn } from '@/lib/utils'
-import type { Step } from '@/mocks/checklist'
+import type { Step } from '@/api/checklist'
 
 /*
  * "Next step" card (Figma 239:84). Composed only in the Hub, so it lives
  * next to the screen instead of in components/ui (handoff: "no Figma component").
  */
-export function NextStepCard({ step, number }: { step: Step; number: number }) {
+export function NextStepCard({ step }: { step: Step }) {
   const [open, setOpen] = useState(false)
   const listId = useId()
   const Chevron = Icon['chevron-right']
@@ -27,7 +27,7 @@ export function NextStepCard({ step, number }: { step: Step; number: number }) {
       </div>
       <div className="flex flex-col gap-2 p-4">
         <div className="flex items-center justify-between">
-          <p className="text-eyebrow tracking-[1.6px] text-eyebrow-pink">Next step · {String(number).padStart(2, '0')}</p>
+          <p className="text-eyebrow tracking-[1.6px] text-eyebrow-pink">Next step · {String(step.number).padStart(2, '0')}</p>
           <Chip tone={step.tint} size="s">
             {step.category}
           </Chip>

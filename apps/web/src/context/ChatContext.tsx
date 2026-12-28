@@ -5,7 +5,7 @@ import { conversations, seedMessages, seedReadAt, type ChatMessage, type Convers
 /*
  * Chat "drawer" (ADR 0014): every conversation's messages and when each one
  * was last read. Independent from the other drawers; the screens combine
- * them (a shared meetup card reads ChatContext AND SavedContext).
+ * them (a shared meetup card reads ChatContext AND the events API).
  *
  * Stored:   messages by conversation id, readAt by conversation id
  * Derived:  last message, unread count, list order

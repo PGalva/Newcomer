@@ -7,29 +7,30 @@ import { DealCard } from '@/components/ui/DealCard'
 import { IconButton } from '@/components/ui/IconButton'
 import { LocationPill } from '@/components/ui/LocationPill'
 import { TabsContent, UnderlineTabs } from '@/components/ui/UnderlineTabs'
+import { useDeals, useToggleSave } from '@/api/deals'
 import { useOnboarding } from '@/context/OnboardingContext'
-import { useSaved } from '@/context/SavedContext'
-import { deals, dealCategories, type DealCategory } from '@/mocks/deals'
+import { dealCategories, type DealCategory } from '@/lib/look'
+import { InlineError, InlineLoading } from '@/screens/StatusScreen'
 
 /*
  * 7 · Stores, discounts & tips (Figma 240:176)
  *
  * Local UI state (search text, tab, category) stays in this screen: nobody
- * else needs it. Saved deals come from SavedContext because the Profile's
- * "Saved" tab reads them too. Same rule as ADR 0011: state lives where its
- * readers are.
+ * else needs it. Deals and the heart come from the API (useDeals), the same
+ * cache the Profile's "Saved" tab reads, so both always agree.
  */
 export function DealsScreen() {
   const navigate = useNavigate()
   const { city } = useOnboarding()
-  const { isDealSaved, toggleDeal } = useSaved()
+  const deals = useDeals()
+  const toggleSave = useToggleSave()
 
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState<DealCategory | 'all'>('all')
 
   // Derived: filter by category, then by search text
   const q = query.trim().toLowerCase()
-  const visible = deals.filter(
+  const visible = (deals.data ?? []).filter(
     (d) =>
       (category === 'all' || d.category === category) &&
       (!q || [d.name, d.kind, d.detail, d.place].some((field) => field.toLowerCase().includes(q))),
@@ -96,15 +97,12 @@ export function DealsScreen() {
           </div>
 
           <div className="flex flex-col gap-3.5">
-            {visible.map((d) => (
-              <DealCard
-                key={d.id}
-                {...d}
-                saved={isDealSaved(d.id)}
-                onToggleSave={() => toggleDeal(d.id)}
-              />
+            {deals.isPending && <InlineLoading label="Loading deals near you…" />}
+            {deals.isError && <InlineError what="deals" onRetry={() => deals.refetch()} />}
+            {visible.map(({ savedByMe, ...d }) => (
+              <DealCard key={d.id} {...d} saved={savedByMe} onToggleSave={() => toggleSave.mutate({ id: d.id, save: !savedByMe })} />
             ))}
-            {visible.length === 0 && (
+            {deals.isSuccess && visible.length === 0 && (
               <p className="rounded-card bg-surface p-5 text-center text-body text-ink-secondary">
                 No deals here yet. <span className="accent">Know one?</span> Share it below.
               </p>

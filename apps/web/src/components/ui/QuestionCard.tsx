@@ -17,7 +17,8 @@ import { Chip, type ChipTone } from './Chip'
  */
 type Person = { name: string; avatar?: string }
 
-type BaseProps = {
+/** Fields every variant shares */
+export type QuestionCardBase = {
   author: Person & { residency: string }
   time: string
   question: string
@@ -51,7 +52,7 @@ type MeetupVariant = {
   onJoin?: () => void
 }
 
-export type QuestionCardProps = BaseProps & (AnswerVariant | ScamVariant | MeetupVariant)
+export type QuestionCardProps = QuestionCardBase & (AnswerVariant | ScamVariant | MeetupVariant)
 
 export function QuestionCard(props: QuestionCardProps) {
   const { author, time, question, answerCount, to, className } = props
