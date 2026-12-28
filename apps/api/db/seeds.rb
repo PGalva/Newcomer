@@ -43,7 +43,7 @@ ActiveRecord::Base.transaction do
   # Development and test only: these credentials must never reach production.
   # Everyone else gets a random password nobody knows.
   people = [
-    { handle: "allora", name: "Allora Carvalho", avatar_url: "/images/avatar-allora.png", residency: "New resident · in BC 3 weeks",
+    { handle: "allora", name: "Allora Carvalho", avatar_url: "/images/allora-hero.jpg", residency: "New resident · in BC 3 weeks",
       arrival: "1-3-months", country: "Brazil",
       bio: "Hi guys, I'm a new student in West Vancouver. Looking for hiking buddies and tips on a first job here." },
     { handle: "camilla", name: "Camilla Santiago", avatar_url: "/images/avatar-camilla.png", residency: "New resident · in BC 2 weeks" },
