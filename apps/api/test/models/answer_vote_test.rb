@@ -30,4 +30,11 @@ class AnswerVoteTest < ActiveSupport::TestCase
       AnswerVote.insert_all!([ { user_id: users(:allora).id, answer_id: @answer.id } ])
     end
   end
+
+  test "nobody can mark their own answer as helpful" do
+    vote = @answer.answer_votes.new(user: users(:arfat)) # Arfat wrote it
+
+    assert_not vote.valid?
+    assert_includes vote.errors[:base], "You can't mark your own answer as helpful"
+  end
 end

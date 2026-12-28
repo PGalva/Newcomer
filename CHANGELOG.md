@@ -2,6 +2,15 @@
 
 What changed in each phase, in plain language. Technical reasons live in [`docs/adr/`](docs/adr/README.md).
 
+## Phase 4c-2 · Write endpoints and authorization — 2026-12-27
+
+- **Every write the screens need:** ask, answer, delete your own question or answer, mark helpful, join or leave a meetup, save a deal, tick a checklist step, send a message or share a meetup in a chat, mark a chat read, edit your profile.
+- **Authorization by scoping** ([ADR 0021](docs/adr/0021-authorization-and-idempotent-writes.md)): every lookup starts at the signed-in user. Someone else's chat, question or answer is a 404, and nothing is written.
+- **Rules in the models:** nobody can mark their own answer as helpful; only members can post in a chat.
+- **Idempotent toggles:** tapping Join (or Save, or Helpful) twice changes nothing; each answer carries the new state.
+- **Docker:** the database comes back by itself when Docker restarts (`restart: unless-stopped`).
+- **65 tests**, all through the real endpoints.
+
 ## Phase 4c-1 · Sign in and read endpoints — 2026-12-26
 
 - **Accounts and sessions** ([ADR 0019](docs/adr/0019-cookie-sessions.md)): sign up, sign in and sign out. The browser keeps a signed, httpOnly cookie that JavaScript can't read; signing out ends the session on the server. Wrong password and unknown email get the same answer, and sign-in is rate limited.

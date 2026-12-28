@@ -5,6 +5,10 @@
 services:
   db:
     image: postgres:17
+    # Comes back by itself when Docker restarts (after a reboot, sleep or
+    # Docker Desktop closing), unless you stopped it on purpose with
+    # `docker compose stop`.
+    restart: unless-stopped
     environment:
       POSTGRES_USER: newcomer
       POSTGRES_PASSWORD: newcomer

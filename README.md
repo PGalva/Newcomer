@@ -60,7 +60,7 @@ Tests: `cd apps/api && bin/ci` (lint, security, tests) · `cd apps/web && npm ru
 - [x] Phase 4a · Monorepo, Rails API, PostgreSQL, CI
 - [x] Phase 4b · Data model (migrations + seeds from the mocks)
 - [x] Phase 4c-1 · Sign in (cookie sessions) and read endpoints
-- [ ] Phase 4c-2 · Write endpoints (ask, answer, vote, join, message, save)
+- [x] Phase 4c-2 · Write endpoints (ask, answer, vote, join, message, save) and authorization
 - [ ] Phase 4d · Web app reads from the API
 - [ ] Phase 4e · Realtime chat (Action Cable)
 

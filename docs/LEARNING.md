@@ -401,3 +401,51 @@ The browser keeps its own cookies, separate from curl's: signing in from the app
 3. The chat list runs the same number of queries for 1 or 10 chats. What would the naive version (calling `membership.unread_count` per chat) cost for 50 chats?
 4. Why does someone else's chat answer 404 instead of 403?
 
+## Phase 4c-2 · Write endpoints and authorization
+
+**Core idea:** authentication says *who* you are; authorization says *what you may do*. We get it by starting every lookup at the signed-in user, so other people's things simply aren't found ([ADR 0021](adr/0021-authorization-and-idempotent-writes.md)).
+
+```ruby
+Conversation.find(id)                     # anyone's chat: a security bug waiting to happen
+current_user.conversations.find(id)       # only yours; anything else is a 404
+```
+
+Read in this order: `config/routes.rb` (nested and singular resources) → `messages_controller.rb` → `joins_controller.rb` → `ApplicationController#find_or_create_safely!` → `app/models/message.rb` (`author_is_member`) → `app/models/answer_vote.rb` → `test/controllers/api/v1/write_endpoints_test.rb`.
+
+### New concepts in this phase
+
+| Concept | Where to see it | One-line explanation |
+|---|---|---|
+| **Authentication vs authorization** | `Authentication` concern vs scoped `find` | Who are you? vs may you do this? |
+| **Scoping lookups** | `current_user.questions.find(id)` | The lookup itself is the permission check. |
+| **404 instead of 403** | other people's chats and posts | Don't confirm that something you can't see exists. |
+| **Defence in depth** | `Message#author_is_member` | The model refuses too, whatever code path tries. |
+| **Nested routes** | `/questions/:id/answers` | The URL says what the new record belongs to. |
+| **Singular resources** | `resource :join` → `/events/:id/join` | A thing you either have or don't: one per user, no id. |
+| **Idempotency** | `POST`/`DELETE` toggles | Doing it twice equals doing it once: safe retries and double taps. |
+| **Race conditions** | `find_or_create_safely!` | Two requests at once: the unique index picks the winner. |
+| **`find_or_create_by!` vs `create_or_find_by!`** | the helper's comment | The second runs validations first, so it fails before the index can help. |
+| **422 with details** | own-answer vote | The rule broken, in a form the app can show. |
+| **`destroy` vs `delete`** | `&.destroy!` in toggles | `destroy` runs callbacks, so counter caches go down. |
+
+### Try it
+
+With API and Vite running, signed in with curl as in 4c-1 (`$J` cookie jar, `H='Content-Type: application/json'`):
+
+```bash
+B=localhost:5173/api/v1
+curl -s -b $J $B/events | python3 -m json.tool | grep -E '"(id|title|going|joinedByMe)"'
+curl -s -b $J -H "$H" -X POST   $B/events/<id>/join     # going +1, joinedByMe true
+curl -s -b $J -H "$H" -X POST   $B/events/<id>/join     # again: same answer, no duplicate
+curl -s -b $J -H "$H" -X DELETE $B/events/<id>/join     # going -1
+curl -s -b $J -H "$H" -d '{"message":{"text":"Hi!"}}' $B/conversations/<id>/messages
+curl -s -b $J -H "$H" -X PATCH $B/conversations/<id>/read
+```
+
+**Phase 4c-2 questions**
+
+1. What's the difference between authentication and authorization? Which file does each?
+2. Why is `current_user.conversations.find(id)` safer than `Conversation.find(id)` plus an `if` that checks membership?
+3. Why must `POST /events/:id/join` be idempotent? What would go wrong on a slow connection if it weren't?
+4. The controller already scopes the chat lookup. Why does `Message` also check membership?
+

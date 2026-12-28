@@ -12,15 +12,37 @@ Rails.application.routes.draw do
       # Who you are (ADR 0019)
       resource :session, only: %i[create destroy] # POST sign in, DELETE sign out
       resources :users, only: :create              # sign up
-      get "me", to: "me#show"
+      resource :me, only: %i[show update], controller: "me"
 
-      # Reading (Phase 4c-1). Writing comes in 4c-2.
       resources :cities, only: :index
-      resources :questions, only: %i[index show]
-      resources :events, only: :index
-      resources :conversations, only: %i[index show]
-      resources :deals, only: :index
+
+      # Q&A: ask, answer, delete your own, vote (Phase 4c-2)
+      resources :questions, only: %i[index show create destroy] do
+        resources :answers, only: :create
+      end
+      resources :answers, only: :destroy do
+        resource :vote, only: %i[create destroy] # POST mark helpful, DELETE undo
+      end
+
+      # Meetups
+      resources :events, only: :index do
+        resource :join, only: %i[create destroy] # POST "I'm in", DELETE leave
+      end
+
+      # Chat
+      resources :conversations, only: %i[index show] do
+        resources :messages, only: :create
+        resource :read, only: :update # PATCH: mark the chat as read
+      end
+
+      # Survival Hub
+      resources :deals, only: :index do
+        resource :save, only: %i[create destroy]
+      end
       get "checklist", to: "checklist_steps#index"
+      scope "checklist/:step_id", as: :checklist_step do
+        resource :completion, only: %i[create destroy]
+      end
     end
   end
 end

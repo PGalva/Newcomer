@@ -1,7 +1,7 @@
 require "test_helper"
 
 class MessageTest < ActiveSupport::TestCase
-  setup { @chat = conversations(:brasanada) }
+  setup { @chat = conversations(:dm_arfat) } # Allora is a member
 
   test "a text message needs a body" do
     message = @chat.messages.new(author: users(:allora), kind: "text")
@@ -26,5 +26,12 @@ class MessageTest < ActiveSupport::TestCase
 
     assert_not message.valid?
     assert_includes message.errors[:kind], "is not included in the list"
+  end
+
+  test "only members can post (second line of defence behind the controllers)" do
+    message = conversations(:brasanada).messages.new(author: users(:allora), kind: "text", body: "hi")
+
+    assert_not message.valid?
+    assert_includes message.errors[:author], "isn't a member of this conversation"
   end
 end

@@ -56,6 +56,7 @@ module Api
         9.times do |i|
           chat = Conversation.create!(kind: "group", title: "Group #{i}")
           chat.memberships.create!(user: users(:allora))
+          chat.memberships.create!(user: users(:arfat)) # only members can post
           chat.messages.create!(author: users(:arfat), kind: "text", body: "hi #{i}")
         end
 
