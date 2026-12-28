@@ -2,6 +2,13 @@
 
 What changed in each phase, in plain language. Technical reasons live in [`docs/adr/`](docs/adr/README.md).
 
+## Phase 4e · Live chat — 2026-12-28
+
+- **Messages arrive live** ([ADR 0024](docs/adr/0024-live-chat-action-cable.md)): when a neighbour writes, the open chat shows it at once, the chat list moves that conversation to the top and the unread badge goes up. No reload, no reopening.
+- **Same sign-in:** the live connection uses the session cookie you already have; other websites can't open it.
+- **Try it without a second person:** `bin/rails "chat:say[arfat,Are you coming on Saturday?]"` in `apps/api` sends a message as Arfat to the demo account.
+- **No Redis needed:** Postgres carries the live messages in development and production.
+
 ## Phase 4d-3 · Q&A, Chat and Profile from the API — 2026-12-28
 
 - **Every screen reads the API now.** No more demo data or `localStorage` in the app; mocks were removed (Storybook stories never used them).

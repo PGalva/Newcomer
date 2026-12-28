@@ -16,6 +16,7 @@ bin/ci                    # RuboCop, bundler-audit, Brakeman, tests, seeds
 
 ```bash
 bin/rails db:seed:replant   # wipe and reseed the demo data
+bin/rails "chat:say[arfat,Hi!]"   # send a live chat message as a neighbour
 bin/rails console           # then e.g. User.find_by(handle: "allora").memberships.map(&:unread_count)
 ```
 
