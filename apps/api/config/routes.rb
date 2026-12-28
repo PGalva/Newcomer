@@ -30,7 +30,10 @@ Rails.application.routes.draw do
       end
 
       # Chat
-      resources :conversations, only: %i[index show]
+      resources :conversations, only: %i[index show] do
+        resources :messages, only: :create
+        resource :read, only: :update # PATCH: mark the chat as read
+      end
 
       # Survival Hub
       resources :deals, only: :index do

@@ -139,6 +139,44 @@ module Api
         assert_response :not_found
       end
 
+      # ---- Chat ---------------------------------------------------------------
+
+      test "sending a message adds it to the chat and marks it read" do
+        chat = conversations(:dm_arfat)
+
+        post api_v1_conversation_messages_path(chat), as: :json, params: { message: { text: "See you tomorrow!" } }
+
+        assert_response :created
+        assert_equal "See you tomorrow!", json["text"]
+        assert_equal 0, memberships(:allora_in_dm).reload.unread_count
+      end
+
+      test "sharing a meetup in a chat" do
+        post api_v1_conversation_messages_path(conversations(:dm_arfat)), as: :json, params: { message: { eventId: events(:walk).id } }
+
+        assert_response :created
+        assert_equal "meetup", json["kind"]
+        assert_equal events(:walk).id, json["eventId"]
+      end
+
+      test "a chat I'm not in is a 404, and nothing is written" do
+        assert_no_difference -> { Message.count } do
+          post api_v1_conversation_messages_path(conversations(:brasanada)), as: :json, params: { message: { text: "hi" } }
+        end
+
+        assert_response :not_found
+      end
+
+      test "opening a chat marks it read" do
+        assert_equal 2, memberships(:allora_in_dm).unread_count
+
+        patch api_v1_conversation_read_path(conversations(:dm_arfat)), as: :json
+
+        assert_response :ok
+        assert_equal 0, json["unreadCount"]
+        assert_equal 0, memberships(:allora_in_dm).reload.unread_count
+      end
+
       # ---- Guards -------------------------------------------------------------
 
       test "writes need a session" do
