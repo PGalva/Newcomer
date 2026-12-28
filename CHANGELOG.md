@@ -2,6 +2,15 @@
 
 What changed in each phase, in plain language. Technical reasons live in [`docs/adr/`](docs/adr/README.md).
 
+## Phase 4d-1 · Sign in from the app — 2026-12-28
+
+- **Real accounts in the app:** Login signs in against the API, "Create an account" signs up, Profile → Settings → Sign out ends the session on the server. The session survives a reload; signed-out visitors are sent to Login and come back where they were going.
+- **Location saves to your account:** the city list comes from the API and Continue stores city and arrival with your profile.
+- **Loading and error states:** a loading screen while the app checks who you are, a "Try again" screen when the server can't be reached, and API errors shown under each field.
+- **TanStack Query** holds everything that comes from the server ([ADR 0022](docs/adr/0022-server-state-tanstack-query.md)); its devtools panel (development only) shows the cache live.
+- **Changes vs Figma:** Login asks for email and password; the Mobile field and the "or" divider are gone.
+- Hub, Deals, Meetups, Home, Chat and Profile still show the demo data until Phases 4d-2 and 4d-3.
+
 ## Phase 4c-2 · Write endpoints and authorization — 2026-12-27
 
 - **Every write the screens need:** ask, answer, delete your own question or answer, mark helpful, join or leave a meetup, save a deal, tick a checklist step, send a message or share a meetup in a chat, mark a chat read, edit your profile.
