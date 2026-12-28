@@ -75,10 +75,12 @@ ActiveRecord::Base.transaction do
     { key: :picnic, title: "Brazilian picnic", starts_at: next_at.(SATURDAY, 13), place: "Ambleside Park", category: "outdoor",
       going_count: 18, photo_url: "/images/event-seawall.jpg", host: people[:camila_souza], latitude: 49.3248, longitude: -123.1468 }
   ].to_h do |attrs|
-    event = Event.find_or_initialize_by(city: west_van, title: attrs[:title])
+    slug = attrs[:key].to_s
+    # Older databases have the row under a placeholder slug: find it by title once
+    event = Event.find_by(slug: slug) || Event.find_or_initialize_by(city: west_van, title: attrs[:title])
     # going_count is only set on creation: afterwards it belongs to counter_cache
     event.going_count = attrs[:going_count] if event.new_record?
-    event.update!(attrs.except(:key, :going_count))
+    event.update!(attrs.except(:key, :going_count).merge(slug: slug))
     [ attrs[:key], event ]
   end
 

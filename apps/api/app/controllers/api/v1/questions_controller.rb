@@ -6,13 +6,13 @@ module Api
     # DELETE /api/v1/questions/:id                 only your own question
     class QuestionsController < ApplicationController
       def index
-        questions = Question.newest_first.includes(:author, answers: :author)
+        questions = Question.newest_first.includes(:author, :event, answers: :author)
         questions = questions.where(category: params[:category]) if params[:category].present?
         render json: QuestionSerializer.many(questions, viewer: current_user, voted_answer_ids: voted_answer_ids)
       end
 
       def show
-        question = Question.includes(:author, answers: :author).find(params[:id])
+        question = Question.includes(:author, :event, answers: :author).find(params[:id])
         render json: QuestionSerializer.one(question, viewer: current_user, voted_answer_ids: voted_answer_ids, with_answers: true)
       end
 
@@ -20,7 +20,7 @@ module Api
         attrs = params.require(:question).permit(:text, :category, :area, :event_id)
         question = current_user.questions.create!(
           body: attrs[:text], category: attrs[:category], area: attrs[:area],
-          event_id: attrs[:event_id], city: current_user.city
+          event: attrs[:event_id].presence && Event.find_by!(slug: attrs[:event_id]), city: current_user.city
         )
         render json: QuestionSerializer.one(question, viewer: current_user, with_answers: true), status: :created
       end

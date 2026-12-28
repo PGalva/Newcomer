@@ -34,6 +34,7 @@ module Api
         get api_v1_events_path
         assert_response :ok
         walk = json.first
+        assert_equal "walk", walk["id"]
         assert_equal "Seawall walk & coffee", walk["title"]
         assert walk["joinedByMe"]
         assert_equal [ -123.1515, 49.3262 ], walk["coordinates"]

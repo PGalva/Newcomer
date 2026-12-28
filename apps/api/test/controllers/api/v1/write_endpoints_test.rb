@@ -152,11 +152,11 @@ module Api
       end
 
       test "sharing a meetup in a chat" do
-        post api_v1_conversation_messages_path(conversations(:dm_arfat)), as: :json, params: { message: { eventId: events(:walk).id } }
+        post api_v1_conversation_messages_path(conversations(:dm_arfat)), as: :json, params: { message: { eventId: "walk" } }
 
         assert_response :created
         assert_equal "meetup", json["kind"]
-        assert_equal events(:walk).id, json["eventId"]
+        assert_equal "walk", json["eventId"]
       end
 
       test "a chat I'm not in is a 404, and nothing is written" do
