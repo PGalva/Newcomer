@@ -102,12 +102,51 @@ module Api
         assert_equal 0, mine.reload.answer_votes_count
       end
 
+      # ---- Meetups, deals, checklist ---------------------------------------
+
+      test "joining and leaving a meetup is idempotent and moves going" do
+        event = events(:walk) # Allora already joined in the fixtures (going 1)
+
+        delete api_v1_event_join_path(event)
+        assert_response :ok
+        assert_equal 0, json["going"]
+        assert_not json["joinedByMe"]
+
+        2.times { post api_v1_event_join_path(event), as: :json }
+        assert_response :ok
+        assert_equal 1, json["going"]
+        assert json["joinedByMe"]
+      end
+
+      test "saving a deal by its slug" do
+        post api_v1_deal_save_path("thrift"), as: :json
+        assert_response :ok
+        assert json["savedByMe"]
+
+        delete api_v1_deal_save_path("thrift")
+        assert_not json["savedByMe"]
+      end
+
+      test "ticking and unticking a checklist step" do
+        post api_v1_checklist_step_completion_path("msp"), as: :json
+        assert_response :ok
+        assert json["done"]
+
+        delete api_v1_checklist_step_completion_path("msp")
+        assert_not json["done"]
+
+        post api_v1_checklist_step_completion_path("nope"), as: :json
+        assert_response :not_found
+      end
+
       # ---- Guards -------------------------------------------------------------
 
       test "writes need a session" do
         delete api_v1_session_path
 
         post api_v1_questions_path, as: :json, params: { question: { text: "x", category: "social" } }
+        assert_response :unauthorized
+        post api_v1_event_join_path(events(:walk)), as: :json
         assert_response :unauthorized
       end
     end

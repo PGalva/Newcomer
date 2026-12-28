@@ -25,14 +25,21 @@ Rails.application.routes.draw do
       end
 
       # Meetups
-      resources :events, only: :index
+      resources :events, only: :index do
+        resource :join, only: %i[create destroy] # POST "I'm in", DELETE leave
+      end
 
       # Chat
       resources :conversations, only: %i[index show]
 
       # Survival Hub
-      resources :deals, only: :index
+      resources :deals, only: :index do
+        resource :save, only: %i[create destroy]
+      end
       get "checklist", to: "checklist_steps#index"
+      scope "checklist/:step_id", as: :checklist_step do
+        resource :completion, only: %i[create destroy]
+      end
     end
   end
 end
