@@ -1,6 +1,7 @@
 import { createConsumer, type Consumer } from '@rails/actioncable'
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
+import { apiPost } from '@/lib/api'
 import { conversationsKey, type ConversationDto, type MessageDto } from './chat'
 import { useMe } from './session'
 
@@ -16,13 +17,30 @@ import { useMe } from './session'
  * The socket doesn't replace the REST calls: it only fills the cache that
  * the REST calls already created. If the socket drops, the app still works
  * (it refetches when you open a chat), and Action Cable reconnects on its own.
+ *
+ * Development: same origin (/cable through Vite), the session cookie signs in.
+ * Production (ADR 0025): the web app is on Vercel and the API on Render, two
+ * sites, so the cookie isn't sent on the socket. The app asks REST (which
+ * goes through Vercel, cookie included) for a one-minute ticket and opens
+ * VITE_CABLE_URL?token=… with it. A new ticket is fetched before every
+ * reconnect, so an expired one never blocks the chat.
  */
 type Incoming = { type: 'message'; conversationId: number; message: MessageDto }
 
+const CABLE_URL = import.meta.env.VITE_CABLE_URL
+let ticket = ''
+
+/** Production only: a fresh one-minute ticket from POST /cable_token */
+async function refreshTicket() {
+  if (!CABLE_URL) return
+  ticket = (await apiPost<{ token: string }>('/cable_token')).token
+}
+
 let consumer: Consumer | null = null
 function getConsumer() {
-  // Same origin: in development Vite proxies /cable to Rails (vite.config.ts)
-  consumer ??= createConsumer('/cable')
+  // A function, not a string: Action Cable calls it on every (re)connect,
+  // so it always picks up the latest ticket.
+  consumer ??= createConsumer(() => (CABLE_URL ? `${CABLE_URL}?token=${encodeURIComponent(ticket)}` : '/cable'))
   return consumer
 }
 
@@ -37,13 +55,36 @@ export function useLiveChat(): LiveStatus {
 
   useEffect(() => {
     if (!meId) return
-    const subscription = getConsumer().subscriptions.create('ChatChannel', {
-      connected: () => setStatus('live'),
-      disconnected: () => setStatus('offline'),
-      received: (data: Incoming) => {
-        if (data.type === 'message') receiveMessage(data.conversationId, data.message)
-      },
-    })
+    let cancelled = false
+    let subscription: ReturnType<Consumer['subscriptions']['create']> | null = null
+    let lastManualRetry = 0
+
+    // Get the ticket first (production), then subscribe
+    refreshTicket()
+      .catch(() => {}) // no ticket: the socket is refused and REST keeps working
+      .then(() => {
+        if (cancelled) return
+        subscription = getConsumer().subscriptions.create('ChatChannel', {
+          connected: () => setStatus('live'),
+          disconnected: ({ willAttemptReconnect }: { willAttemptReconnect: boolean }) => {
+            setStatus('offline')
+            // Tickets last a minute: fetch a new one for the next attempt.
+            // A refused socket doesn't retry by itself, so reconnect by hand.
+            // At most once every 30 s: if the server keeps refusing (wrong APP_ORIGIN),
+            // don't hammer it; REST keeps the app working meanwhile.
+            if (!CABLE_URL || Date.now() - lastManualRetry < 30_000) return
+            lastManualRetry = Date.now()
+            refreshTicket()
+              .then(() => {
+                if (!willAttemptReconnect && !cancelled) getConsumer().connect()
+              })
+              .catch(() => {})
+          },
+          received: (data: Incoming) => {
+            if (data.type === 'message') receiveMessage(data.conversationId, data.message)
+          },
+        })
+      })
 
     function receiveMessage(conversationId: number, message: MessageDto) {
       const mine = message.author.id === meId
@@ -79,7 +120,8 @@ export function useLiveChat(): LiveStatus {
 
     // Cleanup: leaving (sign out) closes the subscription; the next user gets a fresh one
     return () => {
-      subscription.unsubscribe()
+      cancelled = true
+      subscription?.unsubscribe()
       consumer?.disconnect()
       consumer = null
     }
