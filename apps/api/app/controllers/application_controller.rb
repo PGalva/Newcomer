@@ -27,6 +27,18 @@ class ApplicationController < ActionController::API
 
   private
 
+  # Idempotent "make sure this row exists" for the POST toggles (ADR 0021).
+  # find_or_create_by! covers the normal case: the second tap finds the row.
+  # If two requests race, both miss the find, one INSERT wins and the other
+  # hits the unique index (RecordNotUnique); we then return the winner's row.
+  # (create_or_find_by! wouldn't do: its create! runs the uniqueness
+  # validation first, which fails with RecordInvalid instead.)
+  def find_or_create_safely!(model, **attrs)
+    model.find_or_create_by!(**attrs)
+  rescue ActiveRecord::RecordNotUnique
+    model.find_by!(**attrs)
+  end
+
   def require_json_body
     return if request.media_type == "application/json"
 
