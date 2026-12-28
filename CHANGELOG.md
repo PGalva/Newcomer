@@ -2,6 +2,13 @@
 
 What changed in each phase, in plain language. Technical reasons live in [`docs/adr/`](docs/adr/README.md).
 
+## Phase 5a · Ready to deploy — 2026-12-28
+
+- **Deploy files:** `render.yaml` creates the API and its database on Render; `apps/web/vercel.json` builds the web app on Vercel and forwards `/api` to Render. Step by step in [docs/DEPLOY.md](docs/DEPLOY.md), reasons in [ADR 0025](docs/adr/0025-deploy-vercel-render.md).
+- **Sign-in across two sites:** REST goes through Vercel, so the session cookie keeps working; the live chat opens with a one-minute ticket.
+- **Demo content online:** loaded on each deploy, with a demo password you choose (never the local one).
+- **Free plans:** the API sleeps after 15 idle minutes and the free database lasts 30 days (see DEPLOY.md).
+
 ## Phase 4e · Live chat — 2026-12-28
 
 - **Messages arrive live** ([ADR 0024](docs/adr/0024-live-chat-action-cable.md)): when a neighbour writes, the open chat shows it at once, the chat list moves that conversation to the top and the unread badge goes up. No reload, no reopening.
