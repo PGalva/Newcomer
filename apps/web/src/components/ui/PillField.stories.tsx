@@ -44,3 +44,11 @@ export const Controlled = meta.story({
     )
   },
 })
+
+/**
+ * Validation message from the API (a 422's details). The input gets
+ * aria-invalid and aria-describedby, so screen readers read the message.
+ */
+export const WithError = meta.story({
+  args: { label: 'Password', type: 'password', defaultValue: 'short', error: 'Password is too short (minimum is 8 characters)' },
+})
