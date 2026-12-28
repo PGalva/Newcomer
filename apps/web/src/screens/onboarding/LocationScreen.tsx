@@ -5,20 +5,27 @@ import { Button } from '@/components/ui/Button'
 import { Chip } from '@/components/ui/Chip'
 import { FieldLabel } from '@/components/ui/FieldLabel'
 import { Logo } from '@/components/ui/Logo'
+import { useCities } from '@/api/cities'
+import { useUpdateMe } from '@/api/session'
 import { useOnboarding } from '@/context/OnboardingContext'
 import { cn } from '@/lib/utils'
-import { arrivalOptions, cities, type ArrivalId } from '@/mocks/onboarding'
+import { arrivalOptions, type ArrivalId } from '@/mocks/onboarding'
 
 /*
  * 1 · Location onboarding (Figma 238:86)
  *
  * Draft vs committed state: while the user is choosing, the selection lives
- * in LOCAL state (useState). Only "Continue" commits it to the global
- * onboarding context. Leaving the screen half-way doesn't change the app.
+ * in LOCAL state (useState). Only "Continue" commits it, now to the server
+ * with PATCH /me (Phase 4d-1). Leaving the screen half-way changes nothing.
+ *
+ * The city list comes from GET /cities; the arrival options are labels the
+ * app owns (presentation), so they stay in the front.
  */
 export function LocationScreen() {
   const navigate = useNavigate()
   const onboarding = useOnboarding()
+  const { data: cities = [], isPending: loadingCities, isError: citiesFailed } = useCities()
+  const updateMe = useUpdateMe()
 
   const [query, setQuery] = useState('')
   const [cityId, setCityId] = useState(onboarding.cityId ?? 'west-vancouver')
@@ -32,8 +39,7 @@ export function LocationScreen() {
 
   function handleContinue() {
     if (!selected) return
-    onboarding.completeLocation(selected.id, arrival)
-    navigate('/hub')
+    updateMe.mutate({ city: selected.id, arrival }, { onSuccess: () => navigate('/hub') })
   }
 
   return (
@@ -118,7 +124,19 @@ export function LocationScreen() {
               </button>
             )
           })}
-          {visibleCities.length === 0 && <p className="px-1 text-body-s text-panel-ink">No city matches "{query}" yet.</p>}
+          {loadingCities && (
+            <p role="status" className="px-1 text-body-s text-panel-ink">
+              Loading cities…
+            </p>
+          )}
+          {citiesFailed && (
+            <p role="alert" className="px-1 text-body-s font-semibold text-ink">
+              Couldn't load the cities. Check your connection and reload.
+            </p>
+          )}
+          {!loadingCities && !citiesFailed && visibleCities.length === 0 && (
+            <p className="px-1 text-body-s text-panel-ink">No city matches "{query}" yet.</p>
+          )}
         </div>
 
         <fieldset className="flex flex-col gap-2 pt-3">
@@ -139,8 +157,18 @@ export function LocationScreen() {
 
         <div className="flex-1" />
 
-        <Button variant="primary-arrow" className="h-[54px] w-full bg-grad-location" disabled={!selected} onClick={handleContinue}>
-          {selected ? `Continue to ${selected.name}` : 'Choose a city'}
+        {updateMe.isError && (
+          <p role="alert" className="text-center text-body-s font-semibold text-ink">
+            Couldn't save your city. Try again.
+          </p>
+        )}
+        <Button
+          variant="primary-arrow"
+          className="h-[54px] w-full bg-grad-location"
+          disabled={!selected || updateMe.isPending}
+          onClick={handleContinue}
+        >
+          {updateMe.isPending ? 'Saving…' : selected ? `Continue to ${selected.name}` : 'Choose a city'}
         </Button>
       </section>
     </main>

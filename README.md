@@ -8,7 +8,7 @@ Designed in Figma, built by Pedro Barbosa (UX Engineer) as a design-to-code case
 
 | App | Folder | Stack |
 |---|---|---|
-| Web | [`apps/web`](apps/web) | React 19 · Vite · TypeScript · Tailwind CSS v4 · shadcn/ui conventions (Radix) · lucide-react · React Router · MapLibre GL JS · Storybook 11 |
+| Web | [`apps/web`](apps/web) | React 19 · Vite · TypeScript · TanStack Query · Tailwind CSS v4 · shadcn/ui conventions (Radix) · lucide-react · React Router · MapLibre GL JS · Storybook 11 |
 | API | [`apps/api`](apps/api) | Ruby on Rails 8.1 (API mode) · PostgreSQL 17 · Minitest · RuboCop · Brakeman |
 
 Mobile-first at 390px, touch targets ≥ 44px, text contrast ≥ 4.5:1. One repository for both apps ([ADR 0017](docs/adr/0017-monorepo.md)).
@@ -61,7 +61,9 @@ Tests: `cd apps/api && bin/ci` (lint, security, tests) · `cd apps/web && npm ru
 - [x] Phase 4b · Data model (migrations + seeds from the mocks)
 - [x] Phase 4c-1 · Sign in (cookie sessions) and read endpoints
 - [x] Phase 4c-2 · Write endpoints (ask, answer, vote, join, message, save) and authorization
-- [ ] Phase 4d · Web app reads from the API
+- [x] Phase 4d-1 · Sign in, sign up and Location against the API (TanStack Query)
+- [ ] Phase 4d-2 · Hub checklist, Deals and Meetups from the API
+- [ ] Phase 4d-3 · Home, Chat and Profile from the API; mocks only in Storybook
 - [ ] Phase 4e · Realtime chat (Action Cable)
 
 ## Design source

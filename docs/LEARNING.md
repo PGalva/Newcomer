@@ -449,3 +449,54 @@ curl -s -b $J -H "$H" -X PATCH $B/conversations/<id>/read
 3. Why must `POST /events/:id/join` be idempotent? What would go wrong on a slow connection if it weren't?
 4. The controller already scopes the chat lookup. Why does `Message` also check membership?
 
+## Phase 4d-1 · Sign in from the app
+
+**Core idea:** data that lives on a server is *borrowed*, not owned. It can be loading, can fail and can go stale, so the app keeps a cache of it and asks again when needed. TanStack Query is that cache ([ADR 0022](adr/0022-server-state-tanstack-query.md)).
+
+```
+LoginScreen ── useSignIn().mutate({ emailAddress, password })
+                   │  POST /api/v1/session  (Vite proxy → Rails)
+                   ▼
+              Rails sets the httpOnly cookie, answers the user
+                   │
+              onSuccess: queryClient.setQueryData(['me'], me)
+                   ▼
+   every component using useMe() / useOnboarding() re-renders with the user
+```
+
+Read in this order: `src/lib/api.ts` → `src/api/queryClient.ts` → `src/api/session.ts` → `src/layouts/RequireAuth.tsx` → `src/screens/onboarding/LoginScreen.tsx` → `src/context/OnboardingContext.tsx` (an old Context turned into an adapter) → `src/screens/onboarding/LocationScreen.tsx`.
+
+### New concepts in this phase
+
+| Concept | Where to see it | One-line explanation |
+|---|---|---|
+| **Server state vs client state** | `api/` vs `useState` | Server state is a copy of something the server owns; client state (a draft, an open menu) is yours. |
+| **Query** | `useMe()`, `useCities()` | Read data under a key; get `data`, `isPending`, `isError` for free. |
+| **Query key** | `['me']` | The cache address. Same key = same data, one request. |
+| **Mutation** | `useSignIn()`, `useUpdateMe()` | Write data; get `mutate`, `isPending`, `error`. |
+| **`setQueryData`** | `onSuccess` in `session.ts` | Put the server's answer into the cache instead of asking again. |
+| **`staleTime` and retries** | `queryClient.ts` | How long data counts as fresh; which failures are worth retrying. |
+| **Three-state guard** | `RequireAuth` | Loading, signed out, signed in: each gets its own screen, so Login never flashes. |
+| **Redirect with memory** | `state: { from }` | After login, go back to the page that asked for it. |
+| **Adapter hook** | `useOnboarding()` | Keep an old interface, change where the data comes from: screens didn't notice. |
+| **Uncontrolled form + mutation** | `LoginScreen` | Read values once on submit (FormData); the mutation tracks the request. |
+| **Accessible errors** | `PillField` `error`, `role="alert"` | `aria-invalid` + `aria-describedby`; alerts are read as they appear. |
+| **`autocomplete` for passwords** | `current-password` / `new-password` | Lets password managers fill or suggest the right thing. |
+| **Dev-only code** | `import.meta.env.DEV` | Vite removes the block from production builds (the demo hint, the devtools). |
+
+### Try it
+
+1. `docker compose up -d db`, `bin/rails server` in `apps/api`, `npm run dev` in `apps/web`.
+2. Open http://localhost:5173/hub: you land on Login. Sign in with the demo hint under the button.
+3. Open the TanStack Query devtools (the small button at the bottom left) and find the `["me"]` query.
+4. DevTools → Application → Cookies: `session_id` is marked HttpOnly. In the Console, `document.cookie` doesn't show it.
+5. Profile → Settings → Sign out, then try `/hub` again.
+6. "Create an account" with a password of 5 characters: read the error under the field (it came from the API's 422).
+
+**Phase 4d-1 questions**
+
+1. Why does `useMe()` return `null` for a 401 instead of throwing an error?
+2. What would the user see if `RequireAuth` had no loading state?
+3. After signing in we call `setQueryData(['me'], me)` instead of refetching `/me`. Why?
+4. `useOnboarding()` kept the same return shape. What did that save us in this phase?
+

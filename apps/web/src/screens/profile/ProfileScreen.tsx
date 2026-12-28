@@ -1,8 +1,9 @@
 import { useState, type ReactNode } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
+import { useMe, useSignOut } from '@/api/session'
 import { Icon, ICON_STROKE, type IconName } from '@/components/icons'
 import { ArchPhoto } from '@/components/ui/ArchPhoto'
-import { Chip, type ChipTone } from '@/components/ui/Chip'
+import type { ChipTone } from '@/components/ui/Chip'
 import { IconButton } from '@/components/ui/IconButton'
 import { TabsContent, UnderlineTabs } from '@/components/ui/UnderlineTabs'
 import { useChat } from '@/context/ChatContext'
@@ -12,7 +13,7 @@ import { useSaved } from '@/context/SavedContext'
 import { cn } from '@/lib/utils'
 import { deals } from '@/mocks/deals'
 import { events } from '@/mocks/events'
-import { profileDetails, residencyLabel } from '@/mocks/profile'
+import { residencyLabel } from '@/mocks/profile'
 
 /*
  * 6 · Profile (Figma 247:686)
@@ -33,10 +34,14 @@ const tabs = [
 export function ProfileScreen() {
   const navigate = useNavigate()
   const { name, arrival } = useOnboarding()
+  // Photo, bio and country come from the signed-in account (GET /me), never
+  // from the demo mock: a new account starts empty and honest.
+  const { data: me } = useMe()
   const { questions } = useCommunity()
   const { joinedEvents, savedDeals } = useSaved()
   const { conversations } = useChat()
   const [menuOpen, setMenuOpen] = useState(false)
+  const signOut = useSignOut()
 
   // The open tab lives in the URL (?tab=groups): Chat's "See all" can link
   // straight to it, and a reload keeps it. useSearchParams reads and writes it.
@@ -62,8 +67,14 @@ export function ProfileScreen() {
     else navigate('/home')
   }
 
+  function handleSignOut() {
+    // DELETE /session ends the session on the server; the cache is cleared,
+    // so the next person on this browser starts from nothing
+    signOut.mutate(undefined, { onSettled: () => navigate('/login', { replace: true }) })
+  }
+
   function resetDemo() {
-    // Clears every "nc." key (all the drawers) and starts the app again
+    // Clears every "nc." key (the drawers still on localStorage until 4d-3) and starts again
     Object.keys(window.localStorage)
       .filter((k) => k.startsWith('nc.'))
       .forEach((k) => window.localStorage.removeItem(k))
@@ -76,7 +87,14 @@ export function ProfileScreen() {
     <main className="flex flex-1 flex-col bg-surface pb-[110px]">
       {/* Hero: photo, glass buttons, name pill and the group mini-tiles overlapping its bottom edge */}
       <div className="relative mb-[30px] h-[330px] shrink-0">
-        <img src="/images/allora-hero.jpg" alt="" className="size-full rounded-b-panel object-cover" />
+        {me?.avatar ? (
+          <img src={me.avatar} alt="" className="size-full rounded-b-panel object-cover" />
+        ) : (
+          // No photo yet: a gradient with the initials instead of someone else's picture
+          <div aria-hidden="true" className="grid size-full place-items-center rounded-b-panel bg-grad-splash">
+            <span className="font-serif text-[96px] leading-none text-ink/70 italic">{initials(fullName)}</span>
+          </div>
+        )}
         <IconButton variant="glass" icon="back" aria-label="Go back" onClick={goBack} className="absolute top-4 left-4" />
         <p className="absolute top-[22px] left-[70px] max-w-[248px] truncate rounded-full bg-glass-strong px-3.5 py-1 text-[20px] leading-[26px] font-bold tracking-[-0.5px] text-ink">
           {first} {rest.length > 0 && <span className="font-serif text-[21px] font-normal tracking-[-0.4px] italic">{rest.join(' ')}</span>}
@@ -101,6 +119,15 @@ export function ProfileScreen() {
               >
                 Reset demo data
               </button>
+              <button
+                role="menuitem"
+                type="button"
+                onClick={handleSignOut}
+                disabled={signOut.isPending}
+                className="min-h-11 cursor-pointer rounded-[12px] px-3 text-left text-label-s text-ink hover:bg-subtle"
+              >
+                {signOut.isPending ? 'Signing out…' : 'Sign out'}
+              </button>
             </div>
           )}
         </div>
@@ -121,10 +148,16 @@ export function ProfileScreen() {
           {arrival && (
             <span className="inline-flex h-[26px] items-center rounded-full bg-grad-residency px-3 text-[12px] leading-[18px] font-bold text-on-dark">{residencyLabel[arrival]}</span>
           )}
-          <span className="inline-flex h-[26px] items-center rounded-full bg-orange px-3 text-[12px] leading-[18px] font-semibold text-ink">{profileDetails.country}</span>
+          {me?.country && (
+            <span className="inline-flex h-[26px] items-center rounded-full bg-orange px-3 text-[12px] leading-[18px] font-semibold text-ink">{me.country}</span>
+          )}
         </div>
 
-        <p className="text-[14px] leading-[21px] text-[#3f3a4a]">{profileDetails.bio}</p>
+        {me?.bio ? (
+          <p className="text-[14px] leading-[21px] text-[#3f3a4a]">{me.bio}</p>
+        ) : (
+          <p className="text-[14px] leading-[21px] text-ink-secondary">No bio yet.</p>
+        )}
 
         <dl className="flex rounded-nav bg-subtle py-3">
           <Stat label="Questions" value={asked.length} />
@@ -132,18 +165,8 @@ export function ProfileScreen() {
           <Stat label="Meetups" value={myEvents.length} />
         </dl>
 
-        <ul aria-label="Neighbourhoods and interests" className="flex flex-wrap gap-2">
-          {profileDetails.neighbourhoods.map((n) => (
-            <li key={n}>
-              <Chip tone="outline">{n}</Chip>
-            </li>
-          ))}
-          {profileDetails.interests.map((i) => (
-            <li key={i.label}>
-              <Chip tone={i.tone}>{i.label}</Chip>
-            </li>
-          ))}
-        </ul>
+        {/* Neighbourhoods and interests return in Phase 4d-3, once the API stores them.
+            Until then a new account shows nothing rather than the demo's chips. */}
 
         <UnderlineTabs
           items={tabs}
@@ -232,4 +255,14 @@ function Row({ to, icon, tone = 'mint', photo, title, subtitle }: { to: string; 
 
 function Empty({ children }: { children: ReactNode }) {
   return <p className="rounded-[20px] bg-subtle p-4 text-body-s text-ink-secondary">{children}</p>
+}
+
+/** "Pedro Barbosa" -> "PB" */
+function initials(name: string) {
+  return name
+    .split(' ')
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]!.toUpperCase())
+    .join('')
 }
