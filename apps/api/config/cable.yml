@@ -1,10 +1,11 @@
+# Live chat (ADR 0024). Postgres LISTEN/NOTIFY carries broadcasts between
+# processes: the server, a console or a rake task can all send. No Redis to
+# run or host, and it's the database we already have.
 development:
-  adapter: async
+  adapter: postgresql
 
 test:
   adapter: test
 
 production:
-  adapter: redis
-  url: <%= ENV.fetch("REDIS_URL") { "redis://localhost:6379/1" } %>
-  channel_prefix: api_production
+  adapter: postgresql

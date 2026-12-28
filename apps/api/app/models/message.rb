@@ -12,7 +12,17 @@ class Message < ApplicationRecord
   validates :body, absence: true, if: :meetup?
   validate :author_is_member, on: :create
 
+  # Live chat (ADR 0024): after the row is committed, tell every member.
+  # after_create_commit, not after_create: a socket must never announce a
+  # message that a rolled-back transaction then removes.
+  after_create_commit :broadcast_to_members
+
   private
+
+  def broadcast_to_members
+    payload = { type: "message", conversationId: conversation_id, message: MessageSerializer.one(self) }
+    conversation.members.each { |member| ChatChannel.broadcast_to(member, payload) }
+  end
 
   # Controllers already look conversations up through current_user (so a
   # stranger gets a 404). This is the second line of defence: no code path,
